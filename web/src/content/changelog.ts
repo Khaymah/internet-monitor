@@ -20,6 +20,21 @@ export const KINDS: ChangeKind[] = ["new", "improved", "fixed", "security"];
 
 export const RELEASES: Release[] = [
   {
+    id: "v2.1.1",
+    version: "2.1.1",
+    from: "2.1.0",
+    date: "2026-11-28",
+    title: "changelog.v2.1.1.title",
+    items: [
+      { kind: "new", text: "changelog.v2.1.1.items.1" },
+      { kind: "new", text: "changelog.v2.1.1.items.2" },
+      { kind: "new", text: "changelog.v2.1.1.items.3" },
+      { kind: "improved", text: "changelog.v2.1.1.items.4" },
+      { kind: "fixed", text: "changelog.v2.1.1.items.5" },
+      { kind: "security", text: "changelog.v2.1.1.items.6" },
+    ],
+  },
+  {
     id: "v2.0.4",
     version: "2.0.4",
     from: "2.0.1",

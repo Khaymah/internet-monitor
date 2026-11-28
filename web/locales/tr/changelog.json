@@ -21,6 +21,17 @@
   "cl_installed": "Sizin sürümünüz",
   "cl_versions": "v{from} – v{to}",
   "changelog": {
+    "v2.1.1": {
+      "title": "Daha fazla modem ve kendi modeminizi isteme",
+      "items": {
+        "1": "Uygulama artık daha fazla modemin kendi sayfasını okuyabiliyor: Huawei ev modemleri (HG630, HG633, HG658, HG659, DG8045), TR-064 sunan modemler (FRITZ!Box ve bazı Zyxel modelleri gibi) ve deneme olarak yeni ZTE modemler (ZXHN ve F6xx). Modem kartı hangi okumanın kullanıldığını gösterir.",
+        "2": "Ayarlar → Uygulama’daki “Modeminizi desteklememize yardım edin”, modeminizin nasıl yanıt verdiğini özel bilgiler çıkarılmış şekilde rapor eder. Okursunuz, sonra indirir ya da bir GitHub kaydına kendiniz eklersiniz; uygulama asla göndermez.",
+        "3": "SSS’de yeni yanıtlar: hangi modemlerle çalıştığı, veri kullanımının nasıl ölçüldüğü ve modem raporunun ne gönderdiği.",
+        "4": "Modem raporu birçok fiber modemin kullandığı giriş sayfasını (Realtek “Boa”; Genexis, Syrotech, Netlink ve diğerleri) tanır ve modem captcha istediğinde bunu belirtir.",
+        "5": "Web sitesindeki Yenilikler sayfası artık yayımlanmış bir sürümü sonraki sürüm olarak göstermiyor.",
+        "6": "Uygulama modem şifresini captcha isteyen bir giriş sayfasına asla göndermez."
+      }
+    },
     "v2.0.4": {
       "title": "Kanıtlı şikâyetler, modeminiz ve bir web sitesi",
       "items": {

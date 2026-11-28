@@ -110,6 +110,9 @@ func Summary(r Report) string {
 		fmt.Fprintf(&b, "Web %s:%s: HTTP %d, title %q, server %q, markers %s\n",
 			fp.Scheme, fp.Port, fp.Status, fp.Title, fp.Server, strings.Join(fp.Markers, "/"))
 	}
+	if webLoginNeedsCaptcha(r.Web) {
+		b.WriteString("Login: captcha required\n")
+	}
 	fmt.Fprintf(&b, "Signed-in probe: %s", r.Deep.Outcome)
 	if r.Deep.Family != "" {
 		fmt.Fprintf(&b, " (%s, %d endpoints answered)", r.Deep.Family, answeredEndpoints(r.Deep.Endpoints))

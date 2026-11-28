@@ -96,7 +96,9 @@ export function renderChangelog(ctx) {
   const timeline = a.data.buildTimeline(releases, "all", "", a.t);
   const latestId = releases.find((r) => r.version !== null)?.id;
   const firstId = releases[0]?.id;
-  const released = releases.find((r) => r.version !== null)?.version;
+  const inApp = releases.find((r) => r.version !== null)?.version;
+  const onGitHub = ctx.releases?.stable?.tag?.replace(/^v/, "");
+  const released = [inApp, onGitHub].filter(Boolean).sort(compareVersions).pop();
   const previews = ctx.app.releaseNotes.filter(
     (n) => n.tag.includes("-") && (!released || compareVersions(n.tag.replace(/-.*$/, ""), released) > 0),
   );

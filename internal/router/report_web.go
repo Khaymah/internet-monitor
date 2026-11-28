@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -145,6 +146,9 @@ func fingerprint(ctx context.Context, host, base string) WebFingerprint {
 	corpus += fetchScripts(ctx, client, final, page.scriptRefs)
 	fp.Paths = interestingPaths(corpus)
 	fp.Markers = findMarkers(corpus)
+	if detected, _ := boaLoginPage(page.forms, fp.RedirectedTo); detected {
+		fp.Markers = addMarker(fp.Markers, "Realtek")
+	}
 	return fp
 }
 
@@ -340,6 +344,27 @@ func findMarkers(corpus string) []string {
 		if markerPatterns[m].MatchString(corpus) {
 			out = append(out, m)
 		}
+	}
+	return out
+}
+
+// addMarker inserts a marker the word scan missed, keeping markerNames order.
+func addMarker(markers []string, name string) []string {
+	if slices.Contains(markers, name) {
+		return markers
+	}
+	at := slices.Index(markerNames, name)
+	out := make([]string, 0, len(markers)+1)
+	done := false
+	for _, m := range markers {
+		if !done && slices.Index(markerNames, m) > at {
+			out = append(out, name)
+			done = true
+		}
+		out = append(out, m)
+	}
+	if !done {
+		out = append(out, name)
 	}
 	return out
 }

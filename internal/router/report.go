@@ -28,6 +28,7 @@ const (
 	outcomeEarlier      = "previously_rejected"
 	outcomeBusy         = "busy"
 	outcomeFailed       = "failed"
+	outcomeCaptcha      = "captcha_required"
 )
 
 var (

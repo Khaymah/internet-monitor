@@ -50,6 +50,7 @@ describe("changelog", () => {
     expect(releaseOfVersion("v2.0.0")).toBe("v2.0.0");
     expect(releaseOfVersion("v2.0.2")).toBe("v2.0.4");
     expect(releaseOfVersion("2.0.4")).toBe("v2.0.4");
+    expect(releaseOfVersion("v2.1.0")).toBe("v2.1.1");
     expect(releaseOfVersion("v0.11.0")).toBeNull();
     expect(releaseOfVersion("dev")).toBeNull();
     expect(releaseOfVersion(undefined)).toBeNull();
