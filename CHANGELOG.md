@@ -8,10 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 GitHub release notes for each tag are auto-generated from commits; this file is
 the curated, human-readable summary.
 
-## [Unreleased]
+## [2.1.1] - 2026-11-28
 
-Target: **2.1.0**. Ships as GitHub prereleases `v2.1.0-rc.N` until final; what each rc
-changed is in `docs/releases/v2.1.0-rc.N.md`.
+### Added
+- **Realtek Boa pages in the router report** (#27, thanks @frpboy): the sign-in page many
+  fiber ONTs share (`/admin/login.asp` → `/boaform/admin/formLogin`; Genexis, Syrotech,
+  Netlink, Digisol…) is named `Realtek` instead of "unknown router", or by brand when the
+  page shows it. A login form with a captcha adds `Login: captcha required` to the summary,
+  and the sign-in probe answers `captcha_required` without sending the password.
+
+### Fixed
+- The website's What's new listed `v2.1.0-rc.1` as the next release after 2.1.0 was out:
+  the block now also compares against the latest stable release on GitHub.
+- The in-app What's new had no entry for 2.1.0; 2.1.1 covers 2.1.0 and 2.1.1.
+
+## [2.1.0] - 2026-11-19
+
+Released after one preview (`v2.1.0-rc.1`); see `docs/releases/v2.1.0-rc.1.md`.
 
 ### Added
 - **Router drivers** (rc.1): a registry that picks the right way to read the router's own

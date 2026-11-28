@@ -21,6 +21,17 @@
   "cl_installed": "Your version",
   "cl_versions": "v{from} – v{to}",
   "changelog": {
+    "v2.1.1": {
+      "title": "More routers, and asking for yours",
+      "items": {
+        "1": "The app can read more routers' own pages: Huawei home gateways (HG630, HG633, HG658, HG659, DG8045), routers that offer TR-064 (such as FRITZ!Box and some Zyxel models) and, as a trial, newer ZTE routers (ZXHN and F6xx). The router card says which reading is in use.",
+        "2": "“Help us support your router” in Settings → App makes a report of how your router answers, with private details removed. You read it, then download it or attach it to a GitHub issue yourself; the app never uploads it.",
+        "3": "New answers in the FAQ: which routers the app works with, how data usage is measured, and what the router report sends.",
+        "4": "The router report recognises the sign-in page many fiber routers share (Realtek “Boa”, used by Genexis, Syrotech, Netlink and others) and says when the router asks for a captcha.",
+        "5": "The website's What's new page no longer shows a version that is already out as the next release.",
+        "6": "The app never sends your router password to a sign-in page that asks for a captcha."
+      }
+    },
     "v2.0.4": {
       "title": "Complaints with proof, your router, and a website",
       "items": {

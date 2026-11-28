@@ -21,6 +21,17 @@
   "cl_installed": "Votre version",
   "cl_versions": "v{from} – v{to}",
   "changelog": {
+    "v2.1.1": {
+      "title": "Plus de routeurs, et demander le vôtre",
+      "items": {
+        "1": "L’application lit la page de plus de routeurs : les box Huawei (HG630, HG633, HG658, HG659, DG8045), les routeurs compatibles TR-064 (comme la FRITZ!Box et certains Zyxel) et, à l’essai, les routeurs ZTE récents (ZXHN et F6xx). La carte du routeur indique la lecture utilisée.",
+        "2": "« Aidez-nous à prendre en charge votre routeur » dans Paramètres → Application crée un rapport sur la façon dont votre routeur répond, sans vos données privées. Vous le lisez, puis le téléchargez ou le joignez vous-même à un ticket GitHub ; l’application ne l’envoie jamais.",
+        "3": "Nouvelles réponses dans la FAQ : les routeurs pris en charge, la mesure de la consommation et le contenu du rapport sur le routeur.",
+        "4": "Le rapport reconnaît la page de connexion commune à de nombreuses box fibre (Realtek « Boa », chez Genexis, Syrotech, Netlink et d’autres) et signale quand le routeur demande un captcha.",
+        "5": "La page Nouveautés du site n’affiche plus une version déjà publiée comme prochaine version.",
+        "6": "L’application n’envoie jamais le mot de passe du routeur à une page de connexion qui demande un captcha."
+      }
+    },
     "v2.0.4": {
       "title": "Des plaintes avec preuves, votre box et un site web",
       "items": {
