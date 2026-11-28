@@ -147,7 +147,7 @@ func fingerprint(ctx context.Context, host, base string) WebFingerprint {
 	fp.Paths = interestingPaths(corpus)
 	fp.Markers = findMarkers(corpus)
 	if detected, _ := boaLoginPage(page.forms, fp.RedirectedTo); detected {
-		fp.Markers = addMarker(fp.Markers, "Genexis")
+		fp.Markers = addMarker(fp.Markers, "Realtek")
 	}
 	return fp
 }
@@ -348,9 +348,7 @@ func findMarkers(corpus string) []string {
 	return out
 }
 
-// addMarker inserts a brand name the word scan could not see — the
-// Genexis login page never says "Genexis" — keeping the list in
-// markerNames order, so Identity reads it the same way as a found word.
+// addMarker inserts a marker the word scan missed, keeping markerNames order.
 func addMarker(markers []string, name string) []string {
 	if slices.Contains(markers, name) {
 		return markers
