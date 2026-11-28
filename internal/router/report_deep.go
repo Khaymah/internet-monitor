@@ -116,6 +116,8 @@ func collectDeep(ctx context.Context, o ReportOptions, web []WebFingerprint) Dee
 		rep.Outcome = outcomeRejected
 	case errors.Is(err, ErrRouterBusy):
 		rep.Outcome = outcomeBusy
+	case errors.Is(err, ErrCaptchaRequired):
+		rep.Outcome = outcomeCaptcha
 	default:
 		rep.Outcome = outcomeFailed
 	}
