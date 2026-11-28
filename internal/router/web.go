@@ -16,9 +16,10 @@ import (
 )
 
 var (
-	ErrWrongPassword = errors.New("the router rejected the user name or password")
-	ErrWebUnknown    = errors.New("this router's web page is not one the app can read")
-	ErrRouterBusy    = errors.New("someone else is signed in to the router's page")
+	ErrWrongPassword   = errors.New("the router rejected the user name or password")
+	ErrWebUnknown      = errors.New("this router's web page is not one the app can read")
+	ErrRouterBusy      = errors.New("someone else is signed in to the router's page")
+	ErrCaptchaRequired = errors.New("the router's sign-in page asks for a captcha, so the app cannot sign in by itself")
 )
 
 type WebStats struct {
