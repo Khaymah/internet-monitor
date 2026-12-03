@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 GitHub release notes for each tag are auto-generated from commits; this file is
 the curated, human-readable summary.
 
+## [2.1.4] - 2026-12-03
+
+### Added
+- **Help articles 11–14** (ar, en): connected but no internet, high ping in games, drops
+  when it rains, compensation for outages.
+
 ## [2.1.3] - 2026-12-03
 
 ### Added
