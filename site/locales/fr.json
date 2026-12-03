@@ -6,7 +6,8 @@
     "language": "Langue",
     "theme": "Passer en clair ou en sombre",
     "main_nav": "Principal",
-    "logo_alt": "Logo d'Internet Monitor"
+    "logo_alt": "Logo d'Internet Monitor",
+    "brand_full": "Internet Monitor par Khaymah"
   },
   "nav": {
     "home": "Accueil",
@@ -26,10 +27,10 @@
     "languages": "Langues"
   },
   "home": {
-    "title": "Internet Monitor — Prouvez vos coupures d'internet",
+    "title": "Internet Monitor : journal gratuit des coupures internet",
     "description": "Appli gratuite pour Windows, Mac et Linux qui note chaque coupure et lenteur d'internet, preuves à l'appui pour votre FAI. Sans compte ni pistage.",
-    "eyebrow": "Gratuit · Windows, Mac, Linux · Sans compte",
-    "hero_title": "Notez vos coupures. Réclamez avec des preuves.",
+    "eyebrow": "Internet Monitor par Khaymah · Gratuit · Windows, Mac, Linux",
+    "hero_title": "Internet coupe ? Notez chaque panne, réclamez avec preuves.",
     "hero_sub": "Internet Monitor surveille discrètement votre internet à la maison. À chaque coupure ou ralentissement, il note quand, combien de temps et pourquoi. Quand vous appelez votre fournisseur, vous avez des faits, pas juste une impression.",
     "cta_download": "Télécharger gratuitement",
     "cta_download_os": "Télécharger pour {os}",
@@ -74,10 +75,12 @@
     ],
     "promise_more": "Lire la politique de confidentialité",
     "final_title": "Commencez à réunir des preuves dès aujourd'hui",
-    "final_sub": "Installez-la une fois, laissez-la tourner, et laissez les faits s'accumuler."
+    "final_sub": "Installez-la une fois, laissez-la tourner, et laissez les faits s'accumuler.",
+    "help_title": "Internet coupe ou rame ? Commencez ici",
+    "help_sub": "Des articles simples sur les problèmes de connexion les plus courants, et comment les prouver et se plaindre."
   },
   "download": {
-    "title": "Télécharger Internet Monitor — Windows, Mac, Linux, Pi",
+    "title": "Télécharger Internet Monitor — gratuit, Windows, Mac, Linux",
     "description": "Téléchargez Internet Monitor gratuitement et installez-le en quelques minutes, avec des étapes simples pour Windows, Mac, Linux et Raspberry Pi.",
     "eyebrow": "Téléchargement gratuit",
     "h1": "Télécharger Internet Monitor",
@@ -166,10 +169,12 @@
     "advanced_sums": "Vérifier votre téléchargement avec le fichier SHA256SUMS",
     "advanced_all": "Toutes les versions et notes de version sur GitHub",
     "advanced_source": "Compiler soi-même depuis le code source",
-    "help": "Besoin d'aide ? Lisez le guide pas à pas."
+    "help": "Besoin d'aide ? Lisez le guide pas à pas.",
+    "help_note": "Envie de comprendre le problème avant d'installer ? Nos articles d'aide (en anglais) expliquent comment trouver la cause.",
+    "help_cta": "Ouvrir les articles d'aide (EN)"
   },
   "tutorial": {
-    "title": "Visites en vidéo — Internet Monitor",
+    "title": "Tutoriels vidéo Internet Monitor : une vidéo par page",
     "description": "De courtes vidéos commentées, une pour chaque page d'Internet Monitor : ce que montre chaque partie, ce qu'elle signifie et quoi en faire.",
     "h1": "Voyez comment marche chaque page",
     "intro": "Choisissez la page que vous voulez comprendre et lancez la vidéo.",
@@ -180,10 +185,17 @@
     "soon_title": "Bientôt disponible",
     "soon_body": "Cette vidéo arrive avec la prochaine version.",
     "download_video": "Télécharger la vidéo",
-    "next": "Lire le guide pas à pas"
+    "next": "Lire le guide pas à pas",
+    "help_note": "Vous cherchez des réponses sur une connexion lente ou instable ? (en anglais)",
+    "help_cta": "Parcourir les articles d'aide (EN)",
+    "watch_title": "{title} : vidéo Internet Monitor",
+    "watch_h1": "{title} : visite vidéo d'Internet Monitor",
+    "watch_cta": "Regarder la vidéo",
+    "transcript": "Transcription de la vidéo",
+    "all": "Toutes les visites vidéo"
   },
   "guide": {
-    "title": "Guide du débutant — votre première réclamation en 6 étapes",
+    "title": "Prouver ses coupures internet à son FAI en 6 étapes",
     "description": "Un guide simple d'Internet Monitor : installez-le, laissez-le tourner et envoyez à votre fournisseur une réclamation appuyée par de vraies mesures.",
     "eyebrow": "Guide du débutant",
     "h1": "Votre première réclamation en 6 étapes",
@@ -238,7 +250,7 @@
     "help_cta": "Voir les articles d'aide (EN)"
   },
   "faq": {
-    "title": "Questions et réponses — Internet Monitor",
+    "title": "FAQ Internet Monitor : coupures, routeur, test de débit",
     "description": "Des réponses courtes sur le fonctionnement d'Internet Monitor, ce qu'il conserve et comment régler les problèmes courants.",
     "help_note": "Besoin de réponses pas à pas sur les plaintes, la vitesse ou le routeur ? (en anglais)",
     "help_cta": "Parcourir les articles d'aide (EN)"
@@ -261,7 +273,12 @@
       "internet lent preuve",
       "plainte fournisseur internet",
       "plainte régulateur"
-    ]
+    ],
+    "byline": "Par {name}",
+    "author_name": "Sabry Dawood",
+    "author_bio": "Développeur d'Internet Monitor",
+    "published": "Publié le {date}",
+    "cta_free": "Télécharger Internet Monitor gratuitement"
   },
   "privacy": {
     "title": "Politique de confidentialité — Internet Monitor",
@@ -389,6 +406,7 @@
   },
   "root": {
     "title": "Internet Monitor — choisissez votre langue",
-    "pick": "Choisissez votre langue"
+    "pick": "Choisissez votre langue",
+    "description": "Internet Monitor par Khaymah existe en anglais, arabe, français, turc et ourdou. Choisissez une langue pour le télécharger et lire le guide."
   }
 }

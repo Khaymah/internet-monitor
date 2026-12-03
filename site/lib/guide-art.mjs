@@ -22,13 +22,6 @@ export function guideShot(ctx, id, theme) {
   return { src: `${ctx.site.base}assets/guide/${key}.webp`, width: size.w, height: size.h };
 }
 
-export function guideImageUrl(ctx, index) {
-  const step = GUIDE_STEPS[index];
-  if (!step?.shot) return null;
-  const shot = guideShot(ctx, step.shot, "light");
-  return `${ctx.site.origin}${shot.src}`;
-}
-
 function picture(ctx, id, alt) {
   const light = guideShot(ctx, id, "light");
   const dark = guideShot(ctx, id, "dark");
@@ -40,7 +33,7 @@ function picture(ctx, id, alt) {
 function fileArt(ctx, alt) {
   return `<figure class="step-art art-file" role="img" aria-label="${esc(alt)}">
 <div class="art-tile is-hit" aria-hidden="true">
-<img src="${ctx.site.base}assets/favicon.png" width="56" height="56" alt="">
+<img src="${ctx.site.base}assets/icons/icon-64.png" width="56" height="56" alt="">
 <span class="art-name" dir="ltr">${ctx.e("guide.art.file")}</span>
 <span class="art-pointer">${icon("pointer", { size: 26 })}</span>
 </div>
@@ -53,11 +46,11 @@ function trayArt(ctx, alt) {
   return `<figure class="step-art art-tray" role="img" aria-label="${esc(alt)}">
 <div class="art-stage" aria-hidden="true">
 <div class="art-menu">
-<span class="art-menu-item is-hit"><img src="${ctx.site.base}assets/favicon.png" width="18" height="18" alt="">${ctx.e("guide.art.menu")}</span>
+<span class="art-menu-item is-hit"><img src="${ctx.site.base}assets/icons/icon-32.png" width="18" height="18" alt="">${ctx.e("guide.art.menu")}</span>
 </div>
 <div class="art-bar">
 <span class="art-more">${icon("chevron", { size: 16, cls: "up" })}</span>
-<span class="art-app is-hit"><img src="${ctx.site.base}assets/favicon.png" width="22" height="22" alt=""></span>
+<span class="art-app is-hit"><img src="${ctx.site.base}assets/icons/icon-32.png" width="22" height="22" alt=""></span>
 ${dots}
 <span class="art-clock" dir="ltr">${ctx.e("guide.art.clock")}</span>
 </div>

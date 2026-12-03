@@ -6,7 +6,8 @@
     "language": "Language",
     "theme": "Switch between light and dark",
     "main_nav": "Main",
-    "logo_alt": "Internet Monitor logo"
+    "logo_alt": "Internet Monitor logo",
+    "brand_full": "Internet Monitor by Khaymah"
   },
   "nav": {
     "home": "Home",
@@ -26,10 +27,10 @@
     "languages": "Languages"
   },
   "home": {
-    "title": "Internet Monitor — Document outages, complain with proof",
-    "description": "Free app for Windows, Mac and Linux that records every internet outage and slowdown and turns it into proof for your provider. No account, no tracking.",
-    "eyebrow": "Free · Windows, Mac, Linux · No account",
-    "hero_title": "Document your outages. Complain with proof.",
+    "title": "Free Internet Outage Monitor & Logger | Internet Monitor",
+    "description": "Free internet outage monitor and logger for Windows, Mac and Linux. Records every drop and slowdown so you can complain to your ISP with proof. By Khaymah.",
+    "eyebrow": "Internet Monitor by Khaymah · Free · Windows, Mac, Linux",
+    "hero_title": "Internet keeps dropping? Log every outage. Complain with proof.",
     "hero_sub": "Internet Monitor quietly watches your home internet. Every time it drops or slows down, it writes down when, for how long, and why. When you call your provider, you have the facts, not just a feeling.",
     "cta_download": "Download for free",
     "cta_download_os": "Download for {os}",
@@ -74,10 +75,12 @@
     ],
     "promise_more": "Read the privacy policy",
     "final_title": "Start collecting proof today",
-    "final_sub": "Install it once, leave it running, and let the facts build up."
+    "final_sub": "Install it once, leave it running, and let the facts build up.",
+    "help_title": "Internet dropping or slow? Start here",
+    "help_sub": "Plain-language articles on the most common internet problems, and how to prove them and complain."
   },
   "download": {
-    "title": "Download Internet Monitor — Windows, Mac, Linux, Pi",
+    "title": "Download Internet Monitor — Free for Windows, Mac & Linux",
     "description": "Download Internet Monitor for free and install it in a few minutes, with simple steps for Windows, Mac, Linux and Raspberry Pi.",
     "eyebrow": "Free download",
     "h1": "Download Internet Monitor",
@@ -166,10 +169,12 @@
     "advanced_sums": "Check your download with the SHA256SUMS file",
     "advanced_all": "All versions and release notes on GitHub",
     "advanced_source": "Build it yourself from the source code",
-    "help": "Need a hand? Read the step-by-step guide."
+    "help": "Need a hand? Read the step-by-step guide.",
+    "help_note": "Want to understand the problem before you install? Our help articles explain how to find the cause.",
+    "help_cta": "Open the help articles"
   },
   "tutorial": {
-    "title": "Video tours — Internet Monitor",
+    "title": "Internet Monitor Video Tutorials: One Video Per Page",
     "description": "Short narrated videos, one for each page of Internet Monitor: what every part shows, what it means and what to do with it.",
     "h1": "Watch how each page works",
     "intro": "Pick the page you want to understand and press play.",
@@ -180,10 +185,17 @@
     "soon_title": "Coming soon",
     "soon_body": "This video comes with the next release.",
     "download_video": "Download the video",
-    "next": "Read the step-by-step guide"
+    "next": "Read the step-by-step guide",
+    "help_note": "Looking for answers about a slow or dropping connection itself?",
+    "help_cta": "Browse the help articles",
+    "watch_title": "{title}: Internet Monitor Video Tour",
+    "watch_h1": "{title}: video tour of Internet Monitor",
+    "watch_cta": "Watch the video",
+    "transcript": "Video transcript",
+    "all": "All video tours"
   },
   "guide": {
-    "title": "Beginner's guide — your first complaint in 6 steps",
+    "title": "How to Prove Internet Outages to Your ISP (6 Steps)",
     "description": "A simple guide to Internet Monitor: install it, leave it running, and send your provider a complaint backed by real measurements.",
     "eyebrow": "Beginner's guide",
     "h1": "Your first complaint in 6 steps",
@@ -238,17 +250,17 @@
     "help_cta": "Open the help articles"
   },
   "faq": {
-    "title": "Questions and answers — Internet Monitor",
+    "title": "Internet Monitor FAQ: Outages, Routers, Speed Tests",
     "description": "Short answers about how Internet Monitor works, what it keeps, and how to fix common problems.",
     "help_note": "Looking for step-by-step answers on complaints, speed and router problems?",
     "help_cta": "Browse the help articles"
   },
   "help": {
-    "title": "Help: Fix Internet Problems and Complain With Proof",
+    "title": "Internet Problems and Fixes: Drops, Slow Speed, Complaints",
     "description": "Plain-language help for slow or dropping internet: how to measure it, prove it and complain to your provider or the regulator.",
     "eyebrow": "Help",
-    "h1": "Help articles",
-    "intro": "Practical guides for when your internet is slow or keeps dropping: find the cause, collect proof and complain with confidence.",
+    "h1": "Internet problems and fixes",
+    "intro": "Internet dropping, slow, or Wi-Fi weak? Practical guides to find the cause, collect proof and complain to your provider or regulator with confidence.",
     "cta": "Download Internet Monitor",
     "read": "Read the article",
     "more": "More help articles",
@@ -261,7 +273,12 @@
       "slow internet proof",
       "complain to internet provider",
       "NTRA complaint"
-    ]
+    ],
+    "byline": "By {name}",
+    "author_name": "Sabry Dawood",
+    "author_bio": "Developer of Internet Monitor",
+    "published": "Published {date}",
+    "cta_free": "Download Internet Monitor free"
   },
   "privacy": {
     "title": "Privacy policy — Internet Monitor",
@@ -389,6 +406,7 @@
   },
   "root": {
     "title": "Internet Monitor — choose your language",
-    "pick": "Choose your language"
+    "pick": "Choose your language",
+    "description": "Internet Monitor by Khaymah comes in English, Arabic, French, Turkish and Urdu. Pick a language to download it and read the guide and help articles."
   }
 }

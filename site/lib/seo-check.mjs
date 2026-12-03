@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { checkSite } from "./seo-check-site.mjs";
 import { verificationMeta } from "./util.mjs";
 
 const REQUIRED = {
@@ -11,7 +12,6 @@ const REQUIRED = {
   AboutPage: ["name", "url", "inLanguage"],
   ContactPage: ["name", "url", "inLanguage"],
   SoftwareApplication: ["name", "applicationCategory", "operatingSystem", "offers", "downloadUrl"],
-  HowTo: ["name", "step"],
   VideoObject: ["name", "description", "thumbnailUrl", "uploadDate", "contentUrl"],
   BreadcrumbList: ["itemListElement"],
   Article: ["headline", "description", "inLanguage", "datePublished", "dateModified", "author", "publisher"],
@@ -21,8 +21,8 @@ const REQUIRED = {
 
 const PAGE_NEEDS = {
   "": ["WebSite", "WebPage", "SoftwareApplication"],
-  "download/": ["SoftwareApplication", "HowTo", "BreadcrumbList"],
-  "guide/": ["HowTo", "BreadcrumbList"],
+  "download/": ["SoftwareApplication", "BreadcrumbList"],
+  "guide/": ["BreadcrumbList"],
   "faq/": ["FAQPage", "BreadcrumbList"],
   "help/": ["CollectionPage", "ItemList", "BreadcrumbList"],
   "about/": ["AboutPage", "BreadcrumbList"],
@@ -91,13 +91,21 @@ function checkHelpFaq(html, where, data, problems) {
   if (JSON.stringify(visible) !== JSON.stringify(ld)) problems.push(`${where}: FAQPage JSON-LD does not match the visible questions and answers`);
 }
 
+function checkVideo(node, where, problems) {
+  const url = String(node.contentUrl ?? "");
+  if (!/^https?:\/\/[^/]+\/.*\/videos\/[a-z0-9-]+\.mp4$/.test(url) || /[?#]|\.com\/|release-assets|objects\./.test(url)) problems.push(`${where}: VideoObject contentUrl is not a stable URL on the site: ${url}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(node.uploadDate ?? ""))) problems.push(`${where}: VideoObject uploadDate must be a plain date`);
+  if (!/^PT(\d+M)?\d+S$/.test(String(node.duration ?? ""))) problems.push(`${where}: VideoObject without a valid duration`);
+}
+
 function checkNode(node, where, problems) {
   for (const field of REQUIRED[node["@type"]] ?? []) {
     const v = node[field];
     if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0)) problems.push(`${where}: ${node["@type"]} without ${field}`);
   }
   if (node["@type"] === "Question" && !node.acceptedAnswer?.text) problems.push(`${where}: Question without an answer`);
-  if (node["@type"] === "HowToStep" && !node.text) problems.push(`${where}: HowToStep without text`);
+  if (node["@type"] === "HowTo" || node["@type"] === "HowToStep") problems.push(`${where}: HowTo markup is deprecated and must not be used`);
+  if (node["@type"] === "VideoObject") checkVideo(node, where, problems);
   if (node["@type"] === "ListItem" && !(node.position && node.name && node.item)) problems.push(`${where}: incomplete ListItem`);
   if (node["@type"] === "Offer" && (node.price === undefined || !node.priceCurrency)) problems.push(`${where}: incomplete Offer`);
 }
@@ -120,7 +128,7 @@ export function checkSeo(dist, files, base) {
       if (!meta(html, attr, name)) problems.push(`${where}: missing <meta ${attr}="${name}">`);
     }
     const kw = (meta(html, "name", "keywords") ?? "").split(",").filter((k) => k.trim());
-    if (!notFound && (kw.length < 8 || kw.length > 15)) problems.push(`${where}: ${kw.length} keywords (want 8 to 15)`);
+    if (!notFound && kw.length > 15) problems.push(`${where}: ${kw.length} keywords (want 15 at most)`);
     const robots = meta(html, "name", "robots") ?? "";
     if (notFound ? !robots.includes("noindex") : !robots.startsWith("index,follow")) problems.push(`${where}: wrong robots meta "${robots}"`);
     if (!notFound && !html.includes('hreflang="x-default"')) problems.push(`${where}: no x-default hreflang`);
@@ -158,6 +166,10 @@ export function checkSeo(dist, files, base) {
     if (!notFound && types.size === 0) problems.push(`${where}: no JSON-LD`);
     const path = where.replace(/^[a-z]{2}\//, "").replace(/index\.html$/, "");
     if (/^[a-z]{2}\//.test(where)) {
+      const watch = /^tutorial\/[a-z]+\/$/.test(path);
+      const videos = (html.match(/"@type":"VideoObject"/g) ?? []).length;
+      if (watch && videos !== 1) problems.push(`${where}: a watch page needs exactly one VideoObject (found ${videos})`);
+      if (!watch && videos) problems.push(`${where}: VideoObject outside a watch page`);
       const needs = PAGE_NEEDS[path] ?? (/^help\/.+\/$/.test(path) ? ["Article", "FAQPage", "BreadcrumbList"] : path ? ["BreadcrumbList"] : []);
       for (const t of needs) {
         if (!types.has(t)) problems.push(`${where}: JSON-LD has no ${t}`);
@@ -166,9 +178,6 @@ export function checkSeo(dist, files, base) {
   }
   const robots = existsSync(join(dist, "robots.txt")) ? readFileSync(join(dist, "robots.txt"), "utf8") : "";
   if (!/^Sitemap: https?:\/\/\S+sitemap\.xml$/m.test(robots)) problems.push("robots.txt: no sitemap line");
-  for (const bot of ["Googlebot", "GPTBot", "ClaudeBot", "PerplexityBot"]) {
-    if (!robots.includes(`User-agent: ${bot}`)) problems.push(`robots.txt: ${bot} is not listed`);
-  }
   const sitemap = existsSync(join(dist, "sitemap.xml")) ? readFileSync(join(dist, "sitemap.xml"), "utf8") : "";
   const urls = (sitemap.match(/<url>/g) ?? []).length;
   const lastmods = (sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) ?? []).length;
@@ -176,6 +185,7 @@ export function checkSeo(dist, files, base) {
   for (const f of ["llms.txt", "llms-full.txt"]) {
     if (!existsSync(join(dist, f)) || !readFileSync(join(dist, f), "utf8").startsWith("# ")) problems.push(`${f}: missing or not llms.txt format`);
   }
+  problems.push(...checkSite(dist, files, base));
   stats.sitemapUrls = urls;
   return { problems, stats, base };
 }

@@ -80,7 +80,13 @@ export const THEME_BOOT = `(function(){var d=document.documentElement;d.classNam
 
 const FONT = { arabic: "ibm-plex-sans-arabic-arabic-400-normal.woff2", latin: "poppins-latin-400-normal.woff2" };
 
-export function head({ ctx, pageId, title, description, canonical, alternates, image, notFound = false, scripts = [], seo = {} }) {
+function feedLink(ctx, pageId) {
+  const { site, lang } = ctx;
+  const path = pageId === "help" && HELP_LANGS.includes(lang) ? `${lang}/help/feed.xml` : pageId === "changelog" && lang === "en" ? "en/whats-new/feed.xml" : null;
+  return path ? `<link rel="alternate" type="application/atom+xml" title="${esc(ctx.t("site.brand_full"))}" href="${esc(site.origin + site.base + path)}">` : "";
+}
+
+export function head({ ctx, pageId, title, description, canonical, alternates, image, notFound = false, scripts = [], seo = {}, headExtra = "" }) {
   const { site } = ctx;
   const font = FONT[site.meta[ctx.lang].dir === "rtl" ? "arabic" : "latin"];
   const imageAlt = esc(ctx.t("seo.og_alt"));
@@ -99,13 +105,13 @@ export function head({ ctx, pageId, title, description, canonical, alternates, i
 <meta name="robots" content="${notFound ? "noindex,follow" : ROBOTS}">
 <meta name="author" content="Khaymah">
 <meta name="application-name" content="${esc(ctx.t("site.name"))}">
-<link rel="canonical" href="${esc(site.origin + canonical)}">
+${notFound ? "" : `<link rel="canonical" href="${esc(site.origin + canonical)}">`}
 ${alt}
 <meta property="og:type" content="${seo.ogType ?? "website"}">
 <meta property="og:site_name" content="${esc(ctx.t("site.name"))}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${esc(site.origin + canonical)}">
+${notFound ? "" : `<meta property="og:url" content="${esc(site.origin + canonical)}">`}
 <meta property="og:image" content="${esc(site.origin + image)}">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -122,9 +128,14 @@ ${seo.published ? `<meta property="article:published_time" content="${seo.publis
 ${verificationMeta()}
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0c1015">
-<link rel="icon" type="image/png" href="${site.base}assets/favicon.png">
-<link rel="apple-touch-icon" href="${site.base}assets/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="${site.base}assets/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="${site.base}assets/icons/icon-192.png">
+<link rel="shortcut icon" href="${site.base}assets/icons/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="${site.base}assets/icons/apple-touch-icon.png">
+<link rel="alternate" type="text/plain" title="llms.txt" href="${site.origin}${site.base}llms.txt">
+${feedLink(ctx, pageId)}
 <link rel="preload" href="${site.base}assets/fonts/${font}" as="font" type="font/woff2" crossorigin>
+${headExtra}
 <link rel="stylesheet" href="${site.base}assets/site.css?v=${site.hash.css}">
 <script>${THEME_BOOT}</script>
 <script src="${site.base}assets/site.js?v=${site.hash.js}" defer></script>
@@ -164,12 +175,12 @@ function header(ctx, pageId, seo) {
   const dlCur = pageId === "download" ? ' aria-current="page"' : "";
   return `<header class="site-header">
 <div class="wrap header-row">
-<a class="brand" href="${pageUrl(site.base, lang, "home")}"${pageId === "home" ? ' aria-current="page"' : ""}><img src="${site.base}assets/favicon.png" alt="" width="32" height="32"><span>${esc(ctx.t("site.name"))}</span></a>
+<a class="brand" href="${pageUrl(site.base, lang, "home")}"${pageId === "home" ? ' aria-current="page"' : ""}><img src="${site.base}assets/icons/icon-32.png" srcset="${site.base}assets/icons/icon-32.png 1x, ${site.base}assets/icons/icon-64.png 2x" alt="" width="32" height="32"><span>${esc(ctx.t("site.name"))}</span></a>
 <nav class="main-nav" id="site-nav" aria-label="${esc(ctx.t("site.main_nav"))}"><ul>${links}</ul>${more}<ul class="nav-more" aria-label="${moreLabel}">${groupLinks(ctx, MORE, pageId)}</ul></nav>
 <div class="header-tools">
 ${langMenu(ctx, pageId, seo)}
 <button type="button" class="btn btn-edge btn-sm btn-icon theme-toggle" aria-label="${esc(ctx.t("site.theme"))}" title="${esc(ctx.t("site.theme"))}">${ctx.appx.svg(ctx.appx.lucide.Sun, 15, "i-sun")}${ctx.appx.svg(ctx.appx.lucide.Moon, 15, "i-moon")}</button>
-<a class="btn btn-aurora btn-sm header-cta" href="${pageUrl(site.base, lang, "download")}"${dlCur}>${icon("download", { size: 16 })}<span>${esc(ctx.t("nav.download"))}</span></a>
+<a class="btn btn-aurora btn-sm header-cta" href="${pageUrl(site.base, lang, "download")}" aria-label="${esc(ctx.t("nav.download"))}"${dlCur}>${icon("download", { size: 16 })}<span>${esc(ctx.t("nav.download"))}</span></a>
 <button type="button" class="btn btn-icon btn-ghost nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="${esc(ctx.t("site.menu"))}">${icon("menu", { size: 20 })}</button>
 </div>
 </div>
@@ -188,7 +199,7 @@ function footer(ctx, pageId) {
   return `<footer class="site-footer">
 <div class="wrap footer-grid">
 <div class="footer-brand">
-<a class="brand" href="${pageUrl(site.base, lang, "home")}"><img src="${site.base}assets/favicon.png" alt="" width="28" height="28" loading="lazy"><span>${esc(ctx.t("site.name"))}</span></a>
+<a class="brand" href="${pageUrl(site.base, lang, "home")}"><img src="${site.base}assets/icons/icon-32.png" srcset="${site.base}assets/icons/icon-32.png 1x, ${site.base}assets/icons/icon-64.png 2x" alt="" width="28" height="28" loading="lazy"><span>${esc(ctx.t("site.name"))}</span></a>
 <p>${esc(ctx.t("footer.tagline"))}</p>
 </div>
 <nav aria-label="${esc(ctx.t("site.main_nav"))}"><ul class="footer-links">${links}
@@ -202,7 +213,7 @@ function footer(ctx, pageId) {
 </footer>`;
 }
 
-export function shell(ctx, { pageId, title, description, body, image, notFound = false, scripts = [], seo = {} }) {
+export function shell(ctx, { pageId, title, description, body, image, notFound = false, scripts = [], seo = {}, headExtra = "" }) {
   const { site, lang } = ctx;
   const m = site.meta[lang];
   const alternates = notFound
@@ -217,7 +228,7 @@ export function shell(ctx, { pageId, title, description, body, image, notFound =
   return `<!doctype html>
 <html lang="${lang}" dir="${m.dir}" class="no-js" data-theme="dark">
 <head>
-${head({ ctx, pageId, title, description, canonical, alternates, image, notFound, scripts, seo })}
+${head({ ctx, pageId, title, description, canonical, alternates, image, notFound, scripts, seo, headExtra })}
 </head>
 <body data-page="${pageId}">
 <a class="skip-link" href="#main">${esc(ctx.t("site.skip"))}</a>

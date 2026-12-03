@@ -1,9 +1,11 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { HELP_LANGS, helpLang, pageUrl } from "./layout.mjs";
+
+const AUTHOR_URL = "https://github.com/sabrydawood";
 import { icon } from "./icons.mjs";
 import { markdown } from "./markdown.mjs";
-import { plain } from "./seo.mjs";
+import { person, plain } from "./seo.mjs";
 import { esc, inline } from "./util.mjs";
 
 const FAQ_HEADING = { ar: "أسئلة سريعة", en: "Quick questions" };
@@ -33,7 +35,7 @@ function splitFaq(body, lang, where) {
   };
 }
 
-function parseArticle(file, lang, slug) {
+function parseArticle(file, lang, slug, ogFile) {
   const where = `site/content/help/${lang}/${slug}.md`;
   const text = readFileSync(file, "utf8").replace(/\r\n?/g, "\n");
   if (UNVERIFIED.test(text)) throw new Error(`${where}: contains an unverified [VERIFY] / [تحقّق] marker`);
@@ -60,6 +62,7 @@ function parseArticle(file, lang, slug) {
     published: fm.published,
     updated: fm.updated,
     quick,
+    og: existsSync(ogFile),
     ...splitFaq(rest.join("\n\n"), lang, where),
   };
 }
@@ -70,7 +73,10 @@ export function loadHelp(root) {
   for (const lang of HELP_LANGS) {
     const files = readdirSync(join(dir, lang)).filter((f) => f.endsWith(".md"));
     byLang[lang] = files
-      .map((f) => parseArticle(join(dir, lang, f), lang, f.replace(/\.md$/, "")))
+      .map((f) => {
+        const slug = f.replace(/\.md$/, "");
+        return parseArticle(join(dir, lang, f), lang, slug, join(root, "site", "assets", "og", "help", lang, `${slug}.png`));
+      })
       .sort((a, b) => a.order - b.order);
   }
   const reference = byLang.en.map((a) => a.slug).join(",");
@@ -104,7 +110,7 @@ function linker(site) {
   return (href) => (href.startsWith("/") ? `${prefix}${href}` : href);
 }
 
-function hero(ctx, { crumbs = "", eyebrow = "", title, lead = "", extra = "" }) {
+export function hero(ctx, { crumbs = "", eyebrow = "", title, lead = "", extra = "" }) {
   return `<section class="page-hero">
 <div class="wrap app-page">
 <header class="doc-hero">
@@ -208,24 +214,40 @@ function moreHtml(ctx, article) {
 </nav>`;
 }
 
+function bylineHtml(ctx) {
+  const name = `<a href="${AUTHOR_URL}" rel="author noopener">${ctx.e("help.author_name")}</a>`;
+  return `<p class="help-byline"><span>${ctx.t("help.byline", { name })}</span><span class="help-bio">${ctx.e("help.author_bio")}</span></p>`;
+}
+
+function datesHtml(ctx, article) {
+  const stamp = (text, iso) => `<time datetime="${iso}">${esc(text)}</time>`;
+  const updated = stamp(ctx.appx.t("legal_updated", { date: ctx.appx.fmt.date(article.updated) }), article.updated);
+  const published =
+    article.published === article.updated ? "" : `${stamp(ctx.t("help.published", { date: ctx.appx.fmt.date(article.published) }), article.published)} · `;
+  return `<p class="legal-updated">${published}${updated}</p>`;
+}
+
+export function ogImage(site, lang, article) {
+  return article.og ? `${site.base}assets/og/help/${lang}/${article.slug}.png` : `${site.base}assets/og/${lang}.png`;
+}
+
 export function renderHelpArticle(ctx, article) {
   const { site, lang } = ctx;
   const link = linker(site);
   const md = (src) => (src ? `<div class="md help-body">${markdown(src, { baseLevel: 2, link })}</div>` : "");
-  const date = ctx.appx.fmt.date(article.updated);
   const body = `${hero(ctx, {
     crumbs: crumbsHtml(ctx, article),
     title: esc(article.h1),
-    extra: `<p class="legal-updated"><time datetime="${article.updated}">${esc(ctx.appx.t("legal_updated", { date }))}</time></p>`,
+    extra: `<p class="page-answer help-quick">${inline(article.quick, link)}</p>\n${bylineHtml(ctx)}\n${datesHtml(ctx, article)}`,
   })}
-<div class="wrap page-body narrow help-article">
-<aside class="card help-answer" aria-label="${ctx.e("help.quick")}"><p>${inline(article.quick, link)}</p></aside>
+<article class="wrap page-body narrow help-article">
 ${md(article.before)}
 ${faqHtml(article, link)}
 ${md(article.after)}
+<p class="center"><a class="btn btn-aurora btn-lg" href="${pageUrl(site.base, lang, "download")}">${ctx.e("help.cta_free")}</a></p>
 ${moreHtml(ctx, article)}
-</div>`;
-  return { title: article.title, description: article.description, body, seo: articleSeo(ctx, article) };
+</article>`;
+  return { title: article.title, description: article.description, body, image: ogImage(site, lang, article), seo: articleSeo(ctx, article) };
 }
 
 function articleSeo(ctx, article) {
@@ -255,8 +277,8 @@ function articleSeo(ctx, article) {
         dateModified: article.updated,
         keywords: article.keywords.join(", "),
         mainEntityOfPage: { "@id": `${url}#webpage` },
-        image: `${base}assets/og/${lang}.png`,
-        author: { "@id": `${base}#developer` },
+        image: site.origin + ogImage(site, lang, article),
+        author: person(site),
         publisher: { "@id": `${base}#org` },
         isPartOf: { "@id": `${base}${lang}/#website` },
       },

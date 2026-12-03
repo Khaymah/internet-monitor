@@ -1,7 +1,7 @@
 import { helpFullText, helpHref } from "./help.mjs";
-import { HELP_LANGS, pageLangs, PAGES, pageUrl, THEME_BOOT } from "./layout.mjs";
-import { OS_LIST, ROBOTS } from "./seo.mjs";
-import { esc, verificationMeta } from "./util.mjs";
+import { HELP_LANGS, pageLangs, PAGES, pageUrl } from "./layout.mjs";
+import { watchHref } from "./page-tours.mjs";
+import { OS_LIST } from "./seo.mjs";
 
 const CRAWLERS = [
   "Googlebot",
@@ -10,121 +10,37 @@ const CRAWLERS = [
   "OAI-SearchBot",
   "ChatGPT-User",
   "ClaudeBot",
-  "Claude-Web",
   "PerplexityBot",
   "Google-Extended",
   "Applebot-Extended",
 ];
 
-export function rootPage(site, dicts) {
-  const en = dicts.en;
-  const home = `${site.origin}${site.base}`;
-  const links = site.langs
-    .map(
-      (l) =>
-        `<li><a class="card" href="${site.base}${l}/" hreflang="${l}" lang="${l}" dir="${site.meta[l].dir}" data-lang="${l}">${esc(site.meta[l].name)}<span>${esc(dicts[l].root.pick)}</span></a></li>`,
-    )
-    .join("");
-  const alternates = site.langs
-    .map((l) => `<link rel="alternate" hreflang="${l}" href="${home}${l}/">`)
-    .join("\n");
-  const redirect = `(function(){var langs="${site.langs.join(",")}".split(",");var pick=null;try{var s=localStorage.getItem("im.site.lang");if(langs.indexOf(s)>=0)pick=s;}catch(e){}if(!pick){var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"];for(var i=0;i<list.length&&!pick;i++){var c=String(list[i]).toLowerCase().split("-")[0];if(langs.indexOf(c)>=0)pick=c;}}location.replace("${site.base}"+(pick||"en")+"/"+location.search+location.hash);})();`;
-  const ld = JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
-      { "@type": "Organization", "@id": `${home}#org`, name: "Khaymah", url: "https://github.com/Khaymah", logo: `${home}assets/favicon.png` },
-      {
-        "@type": "WebSite",
-        "@id": `${home}#website`,
-        url: home,
-        name: "Internet Monitor",
-        inLanguage: site.langs,
-        publisher: { "@id": `${home}#org` },
-      },
-    ],
-  }).replace(/</g, "\\u003c");
-  const image = `${home}assets/og/en.png`;
-  return `<!doctype html>
-<html lang="en" dir="ltr" class="no-js" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(en.root.title)}</title>
-<meta name="description" content="${esc(en.home.description)}">
-<meta name="keywords" content="${esc([...en.seo.page_keywords.home, ...en.seo.keywords].join(", "))}">
-<meta name="robots" content="${ROBOTS}">
-<meta name="author" content="Khaymah">
-<meta name="application-name" content="Internet Monitor">
-<link rel="canonical" href="${home}">
-${alternates}
-<link rel="alternate" hreflang="x-default" href="${home}">
-${verificationMeta()}
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Internet Monitor">
-<meta property="og:title" content="${esc(en.home.title)}">
-<meta property="og:description" content="${esc(en.home.description)}">
-<meta property="og:url" content="${home}">
-<meta property="og:locale" content="en_GB">
-<meta property="og:image" content="${image}">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(en.seo.og_alt)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(en.home.title)}">
-<meta name="twitter:description" content="${esc(en.home.description)}">
-<meta name="twitter:image" content="${image}">
-<meta name="twitter:image:alt" content="${esc(en.seo.og_alt)}">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0c1015">
-<link rel="icon" type="image/png" href="${site.base}assets/favicon.png">
-<link rel="stylesheet" href="${site.base}assets/site.css?v=${site.hash.css}">
-<script>${THEME_BOOT}${redirect}</script>
-<script type="application/ld+json">${ld}</script>
-</head>
-<body class="root-page">
-<main class="wrap root-main">
-<img src="${site.base}assets/favicon.png" alt="${esc(en.site.logo_alt)}" width="72" height="72">
-<h1 class="aurora-text">${esc(en.site.name)}</h1>
-<p class="lead">${esc(en.home.hero_sub)}</p>
-<h2 class="sr-only">${esc(en.root.pick)}</h2>
-<ul class="root-langs">${links}</ul>
-</main>
-</body>
-</html>
-`;
-}
-
-export function sitemap(site, dates, help) {
-  const urls = PAGES.map((p) =>
-    pageLangs(site, p.id)
-      .map((l) => {
-        const alts = [
-          ...pageLangs(site, p.id).map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${site.origin}${pageUrl(site.base, a, p.id)}"/>`),
-          `<xhtml:link rel="alternate" hreflang="x-default" href="${site.origin}${p.id === "home" ? site.base : pageUrl(site.base, "en", p.id)}"/>`,
-        ].join("");
-        return `<url><loc>${site.origin}${pageUrl(site.base, l, p.id)}</loc><lastmod>${dates[p.id]}</lastmod>${alts}</url>`;
-      })
-      .join("\n"),
-  ).join("\n");
-  const articles = help.slugs
-    .map((slug) => {
-      const alts = [
-        ...HELP_LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${site.origin}${helpHref(site, a, slug)}"/>`),
-        `<xhtml:link rel="alternate" hreflang="x-default" href="${site.origin}${helpHref(site, "en", slug)}"/>`,
-      ].join("");
-      return HELP_LANGS.map((l) => {
-        const updated = help.articles(l).find((a) => a.slug === slug).updated;
-        return `<url><loc>${site.origin}${helpHref(site, l, slug)}</loc><lastmod>${updated}</lastmod>${alts}</url>`;
-      }).join("\n");
-    })
-    .join("\n");
-  const today = new Date().toISOString().slice(0, 10);
+export function sitemap(site, lastmod, help, tours = []) {
+  const loc = (path) => `${site.origin}${path}`;
+  const entry = (path, alternates) => `<url><loc>${loc(path)}</loc><lastmod>${lastmod(path)}</lastmod>${alternates}</url>`;
+  const alts = (paths, xdefault) =>
+    Object.entries(paths)
+      .map(([l, p]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${loc(p)}"/>`)
+      .join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${loc(xdefault)}"/>`;
+  const pages = PAGES.flatMap((p) => {
+    const paths = Object.fromEntries(pageLangs(site, p.id).map((l) => [l, pageUrl(site.base, l, p.id)]));
+    const xdefault = p.id === "home" ? site.base : paths.en;
+    return Object.values(paths).map((path) => entry(path, alts(paths, xdefault)));
+  });
+  const articles = help.slugs.flatMap((slug) => {
+    const paths = Object.fromEntries(HELP_LANGS.map((l) => [l, helpHref(site, l, slug)]));
+    return Object.values(paths).map((path) => entry(path, alts(paths, paths.en)));
+  });
+  const watch = tours
+    .filter((t) => t.video)
+    .flatMap((t) => {
+      const paths = Object.fromEntries(site.langs.map((l) => [l, watchHref(site, l, t.id)]));
+      return Object.values(paths).map((path) => entry(path, alts(paths, paths.en)));
+    });
+  const root = `<url><loc>${loc(site.base)}</loc><lastmod>${lastmod(site.base)}</lastmod></url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-<url><loc>${site.origin}${site.base}</loc><lastmod>${dates.home ?? today}</lastmod></url>
-${urls}
-${articles}
+${[root, ...pages, ...articles, ...watch].join("\n")}
 </urlset>
 `;
 }
@@ -154,6 +70,10 @@ export function llmsTxt(ctx) {
     .articles("en")
     .map((a) => `- [${a.h1}](${ctx.site.origin}${helpHref(ctx.site, "en", a.slug)}): ${a.description}`)
     .join("\n");
+  const arabic = ctx.help
+    .articles("ar")
+    .map((a) => `- [${a.h1}](${ctx.site.origin}${helpHref(ctx.site, "ar", a.slug)}): ${a.description}`)
+    .join("\n");
   return `# Internet Monitor
 
 > ${plain(ctx.t("home.description"))}
@@ -167,6 +87,10 @@ ${pages}
 ## Help articles
 
 ${help}
+
+## بالعربي / Arabic help articles
+
+${arabic}
 
 ## Other languages
 
@@ -185,6 +109,12 @@ export function llmsFull(ctx) {
   const lines = [`# Internet Monitor`, "", `> ${plain(ctx.t("home.description"))}`, "", `Website: ${link(ctx, "home")}`, `Source code: ${ctx.site.repoUrl}`];
   const stable = ctx.releases.stable;
   if (stable) lines.push(`Latest version: ${stable.tag} (${stable.date.slice(0, 10)})`);
+  lines.push(
+    "",
+    "## Who makes it",
+    "",
+    `Internet Monitor (also written "Internet Monitor by Khaymah") is made by Khaymah (https://github.com/Khaymah). The developer is Sabry Dawood (https://github.com/sabrydawood). It is free for personal and commercial use under the Elastic License 2.0, runs on ${OS_LIST}, and keeps its data on the user's computer.`,
+  );
   lines.push("", "## What it does", "", plain(ctx.t("home.hero_sub")), "");
   for (const b of ctx.raw("home.benefits")) lines.push(`- **${b.title}**: ${plain(b.body)}`);
   lines.push("", `## ${ctx.t("home.promise_title")}`, "", plain(ctx.t("home.promise_sub")), "");
@@ -192,7 +122,10 @@ export function llmsFull(ctx) {
   lines.push("", "## Download and install", "", `${ctx.raw("seo.answer.download")} Download page: ${link(ctx, "download")}`, "");
   for (const os of ["windows", "mac", "linux", "pi"]) {
     lines.push(`### ${ctx.t(`download.os.${os}`)} (${ctx.t(`download.os_sub.${os}`)})`, "");
-    ctx.raw(`download.steps.${os}`).forEach((s, i) => lines.push(`${i + 1}. ${plain(s)}`));
+    ctx.raw(`download.steps.${os}`).forEach((s, i) => {
+      const fixed = s.replace(/with the big button above\.?/, `from the download page (${link(ctx, "download")}).`).replace(/ above\.?$/, ` (see ${link(ctx, "download")}).`);
+      lines.push(`${i + 1}. ${plain(fixed)}`);
+    });
     lines.push("");
   }
   lines.push(`## ${ctx.t("guide.h1")}`, "", plain(ctx.t("guide.intro")), "");

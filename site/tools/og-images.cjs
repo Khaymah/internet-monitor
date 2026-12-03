@@ -1,4 +1,4 @@
-const { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
@@ -13,7 +13,7 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function page(lang) {
+function page(lang, override = {}) {
   const dict = JSON.parse(readFileSync(join(SITE, "locales", `${lang}.json`), "utf8"));
   const meta = JSON.parse(readFileSync(join(ROOT, "web", "locales", lang, "meta.json"), "utf8"));
   const shotDir = existsSync(join(ROOT, "docs", "store", lang)) ? lang : "en";
@@ -38,7 +38,7 @@ body {
 .text { flex: 0 0 560px; display: flex; flex-direction: column; gap: 26px; }
 .brand { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 500; color: var(--text-primary); }
 .brand img { width: 72px; height: 72px; border-radius: 18px; }
-h1 { margin: 0; font-size: 58px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
+h1 { margin: 0; font-size: 52px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
 :root[dir="rtl"] h1 { line-height: 1.4; letter-spacing: 0; font-size: 54px; }
 .aurora { background: var(--gradient-aurora); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .chip { align-self: flex-start; padding: 10px 20px; border-radius: 999px; font-size: 22px; color: var(--text-secondary);
@@ -54,27 +54,47 @@ h1 { margin: 0; font-size: 58px; line-height: 1.12; font-weight: 600; letter-spa
 </head>
 <body>
 <div class="text">
-<div class="brand"><img src="${logo}" alt=""><span>${esc(dict.site.name)}</span></div>
-<h1 class="aurora">${esc(dict.home.hero_title)}</h1>
-<span class="chip">${esc(dict.home.eyebrow)}</span>
+<div class="brand"><img src="${logo}" alt=""><span>${esc(dict.site.brand_full)}</span></div>
+<h1 class="aurora">${esc(override.title ?? dict.home.hero_title)}</h1>
+<span class="chip">${esc(override.chip ?? dict.home.eyebrow.split(" · ").slice(1).join(" · "))}</span>
 </div>
 <div class="shot"><img src="${shot}" alt=""></div>
 </body>
 </html>`;
 }
 
+function articles(lang) {
+  const dir = join(SITE, "content", "help", lang);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => ({ slug: f.replace(/\.md$/, ""), h1: readFileSync(join(dir, f), "utf8").match(/^h1:\s*(.+)$/m)[1].trim() }));
+}
+
+async function render(tab, tmp, html, path) {
+  writeFileSync(tmp, html);
+  await tab.goto(pathToFileURL(tmp).href, { waitUntil: "networkidle" });
+  await tab.evaluate(() => document.fonts.ready);
+  mkdirSync(join(path, ".."), { recursive: true });
+  await tab.screenshot({ path });
+  console.log(`og image: ${path}`);
+}
+
 (async () => {
   if (!existsSync(join(DIST, "site.css"))) throw new Error("build the site first: bun site/build.mjs");
   mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : {});
   const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   const tmp = join(SITE, "dist", "og-image.html");
   for (const lang of LANGS) {
-    writeFileSync(tmp, page(lang));
-    await tab.goto(pathToFileURL(tmp).href, { waitUntil: "networkidle" });
-    await tab.evaluate(() => document.fonts.ready);
-    await tab.screenshot({ path: join(OUT, `${lang}.png`) });
-    console.log(`og image: ${join(OUT, `${lang}.png`)}`);
+    await render(tab, tmp, page(lang), join(OUT, `${lang}.png`));
+  }
+  for (const lang of ["ar", "en"]) {
+    const dict = JSON.parse(readFileSync(join(SITE, "locales", `${lang}.json`), "utf8"));
+    rmSync(join(OUT, "help", lang), { recursive: true, force: true });
+    for (const a of articles(lang)) {
+      await render(tab, tmp, page(lang, { title: a.h1, chip: dict.help.h1 }), join(OUT, "help", lang, `${a.slug}.png`));
+    }
   }
   rmSync(tmp, { force: true });
   await browser.close();

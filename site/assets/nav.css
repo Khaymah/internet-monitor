@@ -93,3 +93,10 @@
     display: flex;
   }
 }
+
+html[dir="ltr"] .lang-list a[lang="ar"],
+html[dir="ltr"] .lang-list a[lang="ur"],
+html[dir="ltr"] .footer-links a[lang="ar"],
+html[dir="ltr"] .footer-links a[lang="ur"] {
+  font-family: system-ui, sans-serif;
+}

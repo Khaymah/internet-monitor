@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 GitHub release notes for each tag are auto-generated from commits; this file is
 the curated, human-readable summary.
 
+## [2.1.3] - 2026-12-03
+
+### Added
+- **Help articles 07–10** (ar, en): fiber and ONT lights, weak Wi-Fi, home 4G, data plan
+  running out.
+- **Video watch pages:** `/<lang>/tutorial/<id>/` with a transcript and a `VideoObject` whose
+  `contentUrl` is a stable `/videos/<id>.mp4` on the site.
+- **IndexNow** ping after each Pages deploy; Atom feeds for help and What's new.
+
+### Changed
+- Keyword-led titles, descriptions and headings; brand "Internet Monitor by Khaymah"; author
+  byline on articles; responsive WebP images with a preloaded hero; small icons.
+- `lastmod` and "last updated" come from a hash of each page's content.
+- Root language chooser redirects only on a stored choice.
+
+### Removed
+- HowTo structured data (deprecated by Google).
+
 ## [2.1.2] - 2026-12-03
 
 ### Added

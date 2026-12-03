@@ -2,21 +2,19 @@ import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appFormat, loadApp } from "./lib/app.mjs";
+import { loadApp } from "./lib/app.mjs";
 import { appCss } from "./lib/app-css.mjs";
 import { createContent } from "./lib/content.mjs";
-import { hasPage, HELP_LANGS, navLabel, PAGES, pageUrl, shell } from "./lib/layout.mjs";
-import { helpHref, loadHelp, renderHelpArticle, renderHelpIndex } from "./lib/help.mjs";
-import { renderAbout, renderContact, renderFaq, renderPrivacy, renderSupport, renderTerms } from "./lib/page-app.mjs";
-import { renderChangelog } from "./lib/page-changelog.mjs";
-import { renderDownload } from "./lib/page-download.mjs";
-import { renderGuide, renderNotFound } from "./lib/page-docs.mjs";
-import { renderHome } from "./lib/page-home.mjs";
-import { renderTutorial, resolveTours } from "./lib/page-tours.mjs";
+import { loadHelp } from "./lib/help.mjs";
+import { renderExtras, renderPages, urlOfKey } from "./lib/build-pages.mjs";
+import { indexNowFiles } from "./lib/indexnow.mjs";
+import { contentHash, loadPrevious, resolveLastmod } from "./lib/lastmod.mjs";
+import { resolveTours } from "./lib/page-tours.mjs";
 import { loadReleases } from "./lib/releases.mjs";
-import { pageDates, withIntro } from "./lib/seo.mjs";
-import { llmsFull, llmsTxt, robots, rootPage, sitemap } from "./lib/seo-files.mjs";
-import { esc, fill, formatDate, formatSize, inline, lookup, shape, write } from "./lib/util.mjs";
+import { pageDates } from "./lib/seo.mjs";
+import { llmsFull, llmsTxt, robots, sitemap } from "./lib/seo-files.mjs";
+import { rootPage } from "./lib/root-page.mjs";
+import { shape, write } from "./lib/util.mjs";
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SITE_DIR, "..");
@@ -75,6 +73,7 @@ function copyAssets() {
   mkdirSync(join(OUT, "assets", "fonts"), { recursive: true });
   copyFileSync(join(ROOT, "internal", "assets", "favicon.png"), join(OUT, "assets", "favicon.png"));
   cpSync(join(SITE_DIR, "assets", "og"), join(OUT, "assets", "og"), { recursive: true });
+  cpSync(join(SITE_DIR, "assets", "icons"), join(OUT, "assets", "icons"), { recursive: true });
   cpSync(join(SITE_DIR, "assets", "guide"), join(OUT, "assets", "guide"), {
     recursive: true,
     filter: (src) => !src.endsWith(".json"),
@@ -98,6 +97,7 @@ function copyAssets() {
       mkdirSync(join(OUT, "assets", "shots", l), { recursive: true });
       copyFileSync(join(ROOT, "docs", "store", l, f), join(OUT, "assets", "shots", l, f));
     }
+    cpSync(join(SITE_DIR, "assets", "shots", l), join(OUT, "assets", "shots", l), { recursive: true });
   }
   const tours = content.tours(LANGS);
   for (const tour of tours) {
@@ -105,79 +105,23 @@ function copyAssets() {
     mkdirSync(dir, { recursive: true });
     for (const tr of tour.tracks) copyFileSync(tr.file, join(dir, `${tr.lang}.vtt`));
     if (tour.poster) copyFileSync(tour.poster, join(dir, "poster.jpg"));
+    if (tour.file) {
+      mkdirSync(join(OUT, "videos"), { recursive: true });
+      copyFileSync(tour.file, join(OUT, "videos", `${tour.id}.mp4`));
+    }
   }
   return { css: hash(css), js: scripts["site.js"], scripts, tours };
 }
 
-function makeCtx(lang, dict, site, releases, tours, appData, extra) {
-  const intl = site.meta[lang].intl;
-  const base = site.base;
-  const t = (key, vars) => {
-    const value = lookup(dict, key);
-    if (typeof value !== "string") throw new Error(`missing string ${key} in ${lang}.json`);
-    return fill(value, vars);
-  };
-  const ctx = {
-    lang,
-    site,
-    releases,
-    tours: tours.map((tour) => ({ ...tour, text: content.tourText(lang, tour.id) })),
-    t,
-    e: (key, vars) => esc(t(key, vars)),
-    md: (key, vars) => inline(t(key, vars)),
-    inline: (text) => inline(text),
-    raw: (key) => lookup(dict, key),
-    date: (iso) => formatDate(intl, iso),
-    size: (bytes) => formatSize(intl, bytes),
-    shots: content.screenshots(lang),
-    app: {
-      releaseNotes: content.releaseNotes(),
-    },
-    appx: {
-      data: appData,
-      lucide: appData.lucide,
-      svg: appData.svg,
-      repoUrl: appData.repoUrl,
-      t: appData.translator(lang),
-      en: appData.translator("en"),
-      fmt: appFormat(intl),
-      href: (id, anchor) => `${pageUrl(base, lang, id)}${anchor ? `#${anchor}` : ""}`,
-    },
-    url: (id) => pageUrl(base, lang, id),
-    ...extra,
-  };
-  ctx.navLabel = (id) => navLabel(ctx, id);
-  return ctx;
-}
-
-const RENDER = {
-  home: renderHome,
-  download: renderDownload,
-  guide: renderGuide,
-  tutorial: renderTutorial,
-  faq: renderFaq,
-  help: renderHelpIndex,
-  privacy: renderPrivacy,
-  changelog: renderChangelog,
-  about: renderAbout,
-  contact: renderContact,
-  support: renderSupport,
-  terms: renderTerms,
-};
-
-function ogImage(ctx) {
-  return `${ctx.site.base}assets/og/${ctx.lang}.png`;
-}
+const EXPLICIT = new Set(["help", "privacy", "terms"]);
 
 async function main() {
   const dicts = loadLocales();
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const meta = Object.fromEntries(LANGS.map((l) => [l, content.meta(l)]));
-  const releases = await loadReleases(REPO, {
-    token: process.env.GITHUB_TOKEN,
-    offline: process.env.SITE_OFFLINE === "1",
-  });
+  const offline = process.env.SITE_OFFLINE === "1";
+  const releases = await loadReleases(REPO, { token: process.env.GITHUB_TOKEN, offline });
   const appData = await loadApp(ROOT, SITE_DIR);
   const assets = copyAssets();
   const site = {
@@ -189,43 +133,47 @@ async function main() {
     year: new Date().getUTCFullYear(),
     hash: { css: assets.css, js: assets.js, ...assets.scripts },
   };
-  const tours = resolveTours(releases, assets.tours);
+  const tours = resolveTours(site, assets.tours);
   const help = loadHelp(ROOT);
-  const dates = { ...pageDates(ROOT, releases, appData, tours), help: help.updated };
-  const extra = { dates, help };
-  let count = 0;
-  for (const lang of LANGS) {
-    const ctx = makeCtx(lang, dicts[lang], site, releases, tours, appData, extra);
-    for (const page of PAGES) {
-      if (!hasPage(site, lang, page.id)) continue;
-      const out = RENDER[page.id](ctx);
-      out.body = withIntro(ctx, page.id, out.body);
-      const html = shell(ctx, { pageId: page.id, image: ogImage(ctx), ...out });
-      write(join(OUT, lang, page.path, "index.html"), html);
-      count++;
-    }
-  }
-  for (const lang of HELP_LANGS) {
-    const ctx = makeCtx(lang, dicts[lang], site, releases, tours, appData, extra);
-    for (const article of help.articles(lang)) {
-      const out = renderHelpArticle(ctx, article);
-      write(join(OUT, helpHref(site, lang, article.slug).slice(site.base.length), "index.html"), shell(ctx, { pageId: "help", image: ogImage(ctx), ...out }));
-      count++;
-    }
-  }
-  const enCtx = makeCtx("en", dicts.en, site, releases, tours, appData, extra);
-  const nf = renderNotFound(enCtx);
-  write(join(OUT, "404.html"), shell(enCtx, { pageId: "notfound", image: ogImage(enCtx), notFound: true, ...nf }));
-  write(join(OUT, "index.html"), rootPage(site, dicts));
-  write(join(OUT, "sitemap.xml"), sitemap(site, extra.dates, help));
+  const fallback = { ...pageDates(ROOT, releases, appData, tours), help: help.updated };
+  const env = { content, dicts, site, releases, tours, appData, help };
+  const first = renderPages(env, (_, key) => fallback[key]);
+  const rootHtml = rootPage(site, dicts);
+  const entries = [
+    ...first.map((p) => ({
+      url: p.url,
+      hash: contentHash(p.html),
+      explicit: p.explicit ?? (EXPLICIT.has(p.key) ? fallback[p.key] : null),
+      fallback: fallback[p.key.startsWith("article:") ? "help" : p.key],
+    })),
+    { url: site.base, hash: contentHash(rootHtml), explicit: null, fallback: fallback.home },
+  ];
+  const today = new Date().toISOString().slice(0, 10);
+  const previous = await loadPrevious(site, offline);
+  const { manifest, changed } = resolveLastmod({ entries, previous, today });
+  const pages = renderPages(env, (lang, key) => manifest[urlOfKey(site, lang, key)]?.lastmod ?? fallback[key]);
+  for (const p of pages) write(join(OUT, p.file), p.html);
+  const enDates = Object.fromEntries(Object.keys(fallback).map((k) => [k, manifest[urlOfKey(site, "en", k)]?.lastmod ?? fallback[k]]));
+  const { enCtx, files } = renderExtras(env, enDates);
+  for (const [file, html] of Object.entries(files)) write(join(OUT, file), html);
+  const lastmod = (url) => manifest[url].lastmod;
+  const indexNow = indexNowFiles(site, changed);
+  write(join(OUT, "index.html"), rootHtml);
+  write(join(OUT, "sitemap.xml"), sitemap(site, lastmod, help, tours));
   write(join(OUT, "robots.txt"), robots(site));
   write(join(OUT, "llms.txt"), llmsTxt(enCtx));
   write(join(OUT, "llms-full.txt"), llmsFull(enCtx));
+  write(join(OUT, "lastmod.json"), `${JSON.stringify(manifest, null, 1)}\n`);
+  write(join(OUT, indexNow.keyFile), indexNow.key);
+  write(join(SITE_DIR, "indexnow.json"), `${JSON.stringify(indexNow.payload)}\n`);
   write(join(OUT, ".nojekyll"), "");
   const rel = releases.ok
-    ? `stable ${releases.stable?.tag ?? "none"}, preview ${releases.preview?.tag ?? "none"}, videos ${tours.filter((t) => t.video).map((t) => `${t.id}@${t.video.release.tag}`).join(" ") || "none"}`
+    ? `stable ${releases.stable?.tag ?? "none"}, preview ${releases.preview?.tag ?? "none"}`
     : "release data unavailable, using fallback links";
-  console.log(`site: ${count} pages in ${LANGS.length} languages → ${OUT} (${rel}; tours: ${tours.length}, subtitles: ${tours.reduce((n, t) => n + t.tracks.length, 0)})`);
+  const dating = previous ? `${changed.length} changed since the last deploy` : "no previous lastmod.json, using git dates";
+  console.log(
+    `site: ${pages.length} pages in ${LANGS.length} languages → ${OUT} (${rel}; ${dating}; videos: ${tours.filter((t) => t.video).length}, subtitles: ${tours.reduce((n, t) => n + t.tracks.length, 0)})`,
+  );
 }
 
 main().catch((err) => {
