@@ -6,7 +6,8 @@
     "language": "Dil",
     "theme": "Açık ve koyu tema arasında geçiş yap",
     "main_nav": "Ana menü",
-    "logo_alt": "Internet Monitor logosu"
+    "logo_alt": "Internet Monitor logosu",
+    "brand_full": "Khaymah'dan Internet Monitor"
   },
   "nav": {
     "home": "Ana sayfa",
@@ -26,10 +27,10 @@
     "languages": "Diller"
   },
   "home": {
-    "title": "Internet Monitor — İnternet kesintilerini kanıtlayın",
+    "title": "Internet Monitor: ücretsiz internet kesintisi kaydedici",
     "description": "Windows, Mac ve Linux için ücretsiz uygulama: her internet kesintisini ve yavaşlamayı kaydeder, sağlayıcınıza kanıt olarak sunar. Hesap yok, takip yok.",
-    "eyebrow": "Ücretsiz · Windows, Mac, Linux · Hesap gerekmez",
-    "hero_title": "Kesintilerinizi belgeleyin. Kanıtla şikayet edin.",
+    "eyebrow": "Khaymah'dan Internet Monitor · Ücretsiz · Windows, Mac, Linux",
+    "hero_title": "İnternet kopuyor mu? Her kesintiyi kaydedin, kanıtla şikayet edin.",
     "hero_sub": "Internet Monitor evinizdeki interneti sessizce izler. İnternet her kesildiğinde ya da yavaşladığında ne zaman, ne kadar sürdüğünü ve nedenini not eder. Sağlayıcınızı aradığınızda elinizde sadece bir his değil, gerçekler olur.",
     "cta_download": "Ücretsiz indir",
     "cta_download_os": "{os} için indir",
@@ -74,10 +75,12 @@
     ],
     "promise_more": "Gizlilik politikasını okuyun",
     "final_title": "Kanıt toplamaya bugün başlayın",
-    "final_sub": "Bir kez kurun, açık bırakın ve gerçeklerin birikmesine izin verin."
+    "final_sub": "Bir kez kurun, açık bırakın ve gerçeklerin birikmesine izin verin.",
+    "help_title": "İnternet kopuyor veya yavaş mı? Buradan başlayın",
+    "help_sub": "En yaygın internet sorunları hakkında sade makaleler: nasıl kanıtlanır ve nasıl şikayet edilir."
   },
   "download": {
-    "title": "Internet Monitor'ü indir — Windows, Mac, Linux, Raspberry Pi",
+    "title": "Internet Monitor'ü indir — ücretsiz, Windows, Mac, Linux",
     "description": "Internet Monitor'ü ücretsiz indirin ve Windows, Mac, Linux ve Raspberry Pi için basit adımlarla birkaç dakikada kurun.",
     "eyebrow": "Ücretsiz indirme",
     "h1": "Internet Monitor'ü indirin",
@@ -166,10 +169,12 @@
     "advanced_sums": "İndirdiğiniz dosyayı SHA256SUMS ile doğrulayın",
     "advanced_all": "GitHub'da tüm sürümler ve sürüm notları",
     "advanced_source": "Kaynak koddan kendiniz derleyin",
-    "help": "Yardım mı lazım? Adım adım rehbere bakın."
+    "help": "Yardım mı lazım? Adım adım rehbere bakın.",
+    "help_note": "Kurmadan önce sorunu anlamak ister misiniz? Yardım makaleleri (İngilizce) nedeni bulmayı anlatır.",
+    "help_cta": "Yardım makalelerini aç (EN)"
   },
   "tutorial": {
-    "title": "Video turlar — Internet Monitor",
+    "title": "Internet Monitor video eğitimleri: sayfa başına bir video",
     "description": "Internet Monitor'ün her sayfası için kısa, sesli bir video: her bölüm ne gösterir, ne anlama gelir ve onunla ne yapmalısınız.",
     "h1": "Her sayfanın nasıl çalıştığını izleyin",
     "intro": "Anlamak istediğiniz sayfayı seçin ve oynat'a basın.",
@@ -180,10 +185,17 @@
     "soon_title": "Yakında",
     "soon_body": "Bu video bir sonraki sürümle geliyor.",
     "download_video": "Videoyu indir",
-    "next": "Adım adım rehberi okuyun"
+    "next": "Adım adım rehberi okuyun",
+    "help_note": "Yavaş veya kopan bağlantının kendisi hakkında yanıt mı arıyorsunuz? (İngilizce)",
+    "help_cta": "Yardım makalelerine göz at (EN)",
+    "watch_title": "{title}: Internet Monitor video turu",
+    "watch_h1": "{title}: Internet Monitor video turu",
+    "watch_cta": "Videoyu izle",
+    "transcript": "Video metni",
+    "all": "Tüm video turları"
   },
   "guide": {
-    "title": "Başlangıç rehberi — ilk şikayetiniz 6 adımda",
+    "title": "İnternet kesintilerini sağlayıcıya kanıtlama: 6 adım",
     "description": "Internet Monitor için basit bir rehber: kurun, açık bırakın ve sağlayıcınıza gerçek ölçümlerle desteklenen bir şikayet gönderin.",
     "eyebrow": "Başlangıç rehberi",
     "h1": "İlk şikayetiniz 6 adımda",
@@ -238,7 +250,7 @@
     "help_cta": "Yardım makalelerini aç (EN)"
   },
   "faq": {
-    "title": "Sorular ve yanıtlar — Internet Monitor",
+    "title": "Internet Monitor SSS: kesintiler, modem, hız testi",
     "description": "Internet Monitor'ün nasıl çalıştığı, neleri sakladığı ve sık karşılaşılan sorunların nasıl çözüleceği hakkında kısa yanıtlar.",
     "help_note": "Şikayet, hız ve yönlendirici sorunları için adım adım yanıtlar mı arıyorsunuz? (İngilizce)",
     "help_cta": "Yardım makalelerine göz at (EN)"
@@ -261,7 +273,12 @@
       "yavaş internet kanıt",
       "internet sağlayıcı şikayet",
       "düzenleyici kurum şikayet"
-    ]
+    ],
+    "byline": "Yazan: {name}",
+    "author_name": "Sabry Dawood",
+    "author_bio": "Internet Monitor geliştiricisi",
+    "published": "Yayın tarihi: {date}",
+    "cta_free": "Internet Monitor'ü ücretsiz indir"
   },
   "privacy": {
     "title": "Gizlilik politikası — Internet Monitor",
@@ -389,6 +406,7 @@
   },
   "root": {
     "title": "Internet Monitor — dilinizi seçin",
-    "pick": "Dilinizi seçin"
+    "pick": "Dilinizi seçin",
+    "description": "Internet Monitor (Khaymah) İngilizce, Arapça, Fransızca, Türkçe ve Urduca. Bir dil seçin, indirin ve rehberi okuyun."
   }
 }
