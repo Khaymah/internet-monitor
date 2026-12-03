@@ -8,6 +8,7 @@ export const PAGES = [
   { id: "guide", path: "guide/" },
   { id: "tutorial", path: "tutorial/" },
   { id: "faq", path: "faq/" },
+  { id: "help", path: "help/", langs: ["ar", "en"] },
   { id: "privacy", path: "privacy/" },
   { id: "changelog", path: "whats-new/" },
   { id: "about", path: "about/" },
@@ -16,7 +17,21 @@ export const PAGES = [
   { id: "terms", path: "terms/" },
 ];
 
-const NAV = ["guide", "tutorial", "faq", "changelog"];
+export const HELP_LANGS = ["ar", "en"];
+
+const NAV = ["guide", "tutorial", "faq", "help", "changelog"];
+
+export function pageLangs(site, id) {
+  return PAGES.find((p) => p.id === id)?.langs ?? site.langs;
+}
+
+export function hasPage(site, lang, id) {
+  return pageLangs(site, id).includes(lang);
+}
+
+export function helpLang(lang) {
+  return HELP_LANGS.includes(lang) ? lang : "en";
+}
 
 const MORE = [
   { id: "about", icon: "Info" },
@@ -46,6 +61,7 @@ export function navLabel(ctx, id) {
 function groupLinks(ctx, items, pageId) {
   const { site, lang } = ctx;
   return items
+    .filter(({ id }) => hasPage(site, lang, id))
     .map(({ id, icon: name }) => {
       const cur = id === pageId ? ' aria-current="page"' : "";
       return `<li><a href="${pageUrl(site.base, lang, id)}"${cur}>${ctx.appx.svg(ctx.appx.lucide[name], 15)}<span>${esc(navLabel(ctx, id))}</span></a></li>`;
@@ -64,7 +80,7 @@ export const THEME_BOOT = `(function(){var d=document.documentElement;d.classNam
 
 const FONT = { arabic: "ibm-plex-sans-arabic-arabic-400-normal.woff2", latin: "poppins-latin-400-normal.woff2" };
 
-export function head({ ctx, pageId, title, description, canonical, alternates, image, notFound = false, scripts = [] }) {
+export function head({ ctx, pageId, title, description, canonical, alternates, image, notFound = false, scripts = [], seo = {} }) {
   const { site } = ctx;
   const font = FONT[site.meta[ctx.lang].dir === "rtl" ? "arabic" : "latin"];
   const imageAlt = esc(ctx.t("seo.og_alt"));
@@ -79,13 +95,13 @@ export function head({ ctx, pageId, title, description, canonical, alternates, i
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="keywords" content="${esc(keywords(ctx, pageId))}">
+<meta name="keywords" content="${esc(seo.keywords ?? keywords(ctx, pageId))}">
 <meta name="robots" content="${notFound ? "noindex,follow" : ROBOTS}">
 <meta name="author" content="Khaymah">
 <meta name="application-name" content="${esc(ctx.t("site.name"))}">
 <link rel="canonical" href="${esc(site.origin + canonical)}">
 ${alt}
-<meta property="og:type" content="website">
+<meta property="og:type" content="${seo.ogType ?? "website"}">
 <meta property="og:site_name" content="${esc(ctx.t("site.name"))}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -97,6 +113,7 @@ ${alt}
 <meta property="og:image:alt" content="${imageAlt}">
 <meta property="og:locale" content="${OG_LOCALE[ctx.lang] ?? "en_GB"}">
 ${localeAlt}
+${seo.published ? `<meta property="article:published_time" content="${seo.published}">\n<meta property="article:modified_time" content="${seo.updated}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -112,15 +129,16 @@ ${verificationMeta()}
 <script>${THEME_BOOT}</script>
 <script src="${site.base}assets/site.js?v=${site.hash.js}" defer></script>
 ${scripts.map((f) => `<script src="${site.base}assets/${f}?v=${site.hash[f]}" defer></script>`).join("\n")}
-${notFound ? "" : structuredData(ctx, pageId, title, description)}`;
+${notFound ? "" : structuredData(ctx, pageId, title, description, seo)}`;
 }
 
-function langMenu(ctx, pageId) {
+function langMenu(ctx, pageId, seo) {
   const { site, lang } = ctx;
   const current = site.meta[lang];
   const items = site.langs
     .map((l) => {
-      const href = pageId ? pageUrl(site.base, l, pageId) : `${site.base}${l}/`;
+      const own = seo.hrefs ? seo.hrefs[l] : pageId && hasPage(site, l, pageId) ? pageUrl(site.base, l, pageId) : null;
+      const href = own ?? `${site.base}${l}/`;
       const cur = l === lang ? ' aria-current="true"' : "";
       return `<li><a href="${href}" hreflang="${l}" lang="${l}" dir="${site.meta[l].dir}" data-lang="${l}"${cur}>${esc(site.meta[l].name)}</a></li>`;
     })
@@ -131,10 +149,10 @@ function langMenu(ctx, pageId) {
 </details>`;
 }
 
-function header(ctx, pageId) {
+function header(ctx, pageId, seo) {
   const { site, lang } = ctx;
-  const links = NAV.map((id) => {
-    const cur = id === pageId ? ' aria-current="page"' : "";
+  const links = NAV.filter((id) => hasPage(site, lang, id)).map((id) => {
+    const cur = id === pageId ? ` aria-current="${seo.hrefs ? "true" : "page"}"` : "";
     return `<li><a href="${pageUrl(site.base, lang, id)}"${cur}>${esc(navLabel(ctx, id))}</a></li>`;
   }).join("");
   const moreLabel = esc(ctx.appx.t("nav_more"));
@@ -149,7 +167,7 @@ function header(ctx, pageId) {
 <a class="brand" href="${pageUrl(site.base, lang, "home")}"${pageId === "home" ? ' aria-current="page"' : ""}><img src="${site.base}assets/favicon.png" alt="" width="32" height="32"><span>${esc(ctx.t("site.name"))}</span></a>
 <nav class="main-nav" id="site-nav" aria-label="${esc(ctx.t("site.main_nav"))}"><ul>${links}</ul>${more}<ul class="nav-more" aria-label="${moreLabel}">${groupLinks(ctx, MORE, pageId)}</ul></nav>
 <div class="header-tools">
-${langMenu(ctx, pageId)}
+${langMenu(ctx, pageId, seo)}
 <button type="button" class="btn btn-edge btn-sm btn-icon theme-toggle" aria-label="${esc(ctx.t("site.theme"))}" title="${esc(ctx.t("site.theme"))}">${ctx.appx.svg(ctx.appx.lucide.Sun, 15, "i-sun")}${ctx.appx.svg(ctx.appx.lucide.Moon, 15, "i-moon")}</button>
 <a class="btn btn-aurora btn-sm header-cta" href="${pageUrl(site.base, lang, "download")}"${dlCur}>${icon("download", { size: 16 })}<span>${esc(ctx.t("nav.download"))}</span></a>
 <button type="button" class="btn btn-icon btn-ghost nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="${esc(ctx.t("site.menu"))}">${icon("menu", { size: 20 })}</button>
@@ -160,7 +178,8 @@ ${langMenu(ctx, pageId)}
 
 function footer(ctx, pageId) {
   const { site, lang } = ctx;
-  const links = ["home", "download", "guide"]
+  const links = ["home", "download", "guide", "help"]
+    .filter((id) => hasPage(site, lang, id))
     .map((id) => `<li><a href="${pageUrl(site.base, lang, id)}"${id === pageId ? ' aria-current="page"' : ""}>${esc(navLabel(ctx, id))}</a></li>`)
     .join("");
   const langs = site.langs
@@ -183,24 +202,26 @@ function footer(ctx, pageId) {
 </footer>`;
 }
 
-export function shell(ctx, { pageId, title, description, body, image, notFound = false, scripts = [] }) {
+export function shell(ctx, { pageId, title, description, body, image, notFound = false, scripts = [], seo = {} }) {
   const { site, lang } = ctx;
   const m = site.meta[lang];
   const alternates = notFound
     ? []
     : [
-        ...site.langs.map((l) => ({ lang: l, href: pageUrl(site.base, l, pageId) })),
-        { lang: "x-default", href: pageId === "home" ? site.base : pageUrl(site.base, "en", pageId) },
+        ...(seo.hrefs
+          ? Object.entries(seo.hrefs).map(([l, href]) => ({ lang: l, href }))
+          : pageLangs(site, pageId).map((l) => ({ lang: l, href: pageUrl(site.base, l, pageId) }))),
+        { lang: "x-default", href: seo.hrefs ? seo.hrefs.en : pageId === "home" ? site.base : pageUrl(site.base, "en", pageId) },
       ];
-  const canonical = notFound ? site.base : pageUrl(site.base, lang, pageId);
+  const canonical = notFound ? site.base : (seo.hrefs?.[lang] ?? pageUrl(site.base, lang, pageId));
   return `<!doctype html>
 <html lang="${lang}" dir="${m.dir}" class="no-js" data-theme="dark">
 <head>
-${head({ ctx, pageId, title, description, canonical, alternates, image, notFound, scripts })}
+${head({ ctx, pageId, title, description, canonical, alternates, image, notFound, scripts, seo })}
 </head>
 <body data-page="${pageId}">
 <a class="skip-link" href="#main">${esc(ctx.t("site.skip"))}</a>
-${header(ctx, pageId)}
+${header(ctx, pageId, seo)}
 <main id="main" tabindex="-1">
 ${body}
 </main>

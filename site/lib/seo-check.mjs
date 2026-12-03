@@ -14,6 +14,9 @@ const REQUIRED = {
   HowTo: ["name", "step"],
   VideoObject: ["name", "description", "thumbnailUrl", "uploadDate", "contentUrl"],
   BreadcrumbList: ["itemListElement"],
+  Article: ["headline", "description", "inLanguage", "datePublished", "dateModified", "author", "publisher"],
+  CollectionPage: ["name", "url", "inLanguage", "mainEntity"],
+  ItemList: ["name", "itemListElement"],
 };
 
 const PAGE_NEEDS = {
@@ -21,6 +24,7 @@ const PAGE_NEEDS = {
   "download/": ["SoftwareApplication", "HowTo", "BreadcrumbList"],
   "guide/": ["HowTo", "BreadcrumbList"],
   "faq/": ["FAQPage", "BreadcrumbList"],
+  "help/": ["CollectionPage", "ItemList", "BreadcrumbList"],
   "about/": ["AboutPage", "BreadcrumbList"],
   "contact/": ["ContactPage", "BreadcrumbList"],
 };
@@ -58,6 +62,33 @@ function nodes(value, out = []) {
     for (const v of Object.values(value)) nodes(v, out);
   }
   return out;
+}
+
+const UNVERIFIED = /\[\s*(?:VERIFY|تحقّق|تحقق)/i;
+
+function text(html) {
+  return html
+    .replace(/<\/(?:p|li|div)>|<br>/g, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function checkHelpFaq(html, where, data, problems) {
+  const faq = nodes(data).find((n) => n["@type"] === "FAQPage");
+  const section = html.match(/<section class="help-faq"[^>]*>([^]*?)<\/section>/)?.[1] ?? "";
+  const visible = [...section.matchAll(/<article class="card help-q">\s*<h3>([^]*?)<\/h3>\s*<div class="md">([^]*?)<\/div>\s*<\/article>/g)].map((m) => ({
+    q: text(m[1]),
+    a: text(m[2]),
+  }));
+  const ld = (faq?.mainEntity ?? []).map((q) => ({ q: text(q.name), a: text(q.acceptedAnswer?.text ?? "") }));
+  if (visible.length < 3) problems.push(`${where}: fewer than 3 visible FAQ items`);
+  if (JSON.stringify(visible) !== JSON.stringify(ld)) problems.push(`${where}: FAQPage JSON-LD does not match the visible questions and answers`);
 }
 
 function checkNode(node, where, problems) {
@@ -103,6 +134,8 @@ export function checkSeo(dist, files, base) {
         if (!html.includes(tag)) problems.push(`${where}: verification tag missing: ${tag}`);
       }
     }
+    const isHelp = /^[a-z]{2}\/help\//.test(where);
+    if (isHelp && UNVERIFIED.test(html)) problems.push(`${where}: contains an unverified [VERIFY] / [تحقّق] marker`);
     const types = new Set();
     for (const m of html.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)) {
       stats.ldBlocks++;
@@ -114,6 +147,7 @@ export function checkSeo(dist, files, base) {
         continue;
       }
       if (data["@context"] !== "https://schema.org") problems.push(`${where}: JSON-LD without the schema.org context`);
+      if (isHelp && !/help\/$/.test(where.replace(/index\.html$/, ""))) checkHelpFaq(html, where, data, problems);
       for (const node of nodes(data)) {
         stats.ldNodes++;
         types.add(node["@type"]);
@@ -124,7 +158,8 @@ export function checkSeo(dist, files, base) {
     if (!notFound && types.size === 0) problems.push(`${where}: no JSON-LD`);
     const path = where.replace(/^[a-z]{2}\//, "").replace(/index\.html$/, "");
     if (/^[a-z]{2}\//.test(where)) {
-      for (const t of PAGE_NEEDS[path] ?? (path ? ["BreadcrumbList"] : [])) {
+      const needs = PAGE_NEEDS[path] ?? (/^help\/.+\/$/.test(path) ? ["Article", "FAQPage", "BreadcrumbList"] : path ? ["BreadcrumbList"] : []);
+      for (const t of needs) {
         if (!types.has(t)) problems.push(`${where}: JSON-LD has no ${t}`);
       }
     }

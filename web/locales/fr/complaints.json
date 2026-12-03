@@ -77,7 +77,7 @@
   "c_reg_other": "votre régulateur des télécoms",
   "c_g3_eg": "Si le problème n'est pas réglé, adressez-vous à la National Telecom Regulatory Authority (NTRA) : appelez le 155, utilisez l'application My NTRA ou son portail de réclamations en ligne. Ayez sous la main votre numéro de ligne fixe et le numéro de réclamation du fournisseur.",
   "c_g3_sa": "Si le problème n'est pas réglé, adressez-vous à la Communications, Space and Technology Commission (CST) via son site web ou son application, avec le numéro de réclamation du fournisseur.",
-  "c_g3_gb": "Si le problème n'est pas réglé après 8 semaines, ou si le fournisseur envoie une lettre de blocage (deadlock letter), adressez-vous au dispositif de médiation gratuit (ADR) dont dépend votre fournisseur (Communications Ombudsman ou CISAS). Si la ligne est totalement coupée pendant plus de 2 jours ouvrés, l'indemnisation automatique d'Ofcom s'applique.",
+  "c_g3_gb": "Si le problème n'est pas réglé après 6 semaines, ou si le fournisseur envoie une lettre de blocage (deadlock letter), adressez-vous au dispositif de médiation gratuit (ADR) dont dépend votre fournisseur (Communications Ombudsman ou CISAS). Si la ligne est totalement coupée pendant plus de 2 jours ouvrés, l'indemnisation automatique d'Ofcom s'applique.",
   "c_g3_us": "Déposez une réclamation informelle auprès de la FCC sur fcc.gov/complaints. La FCC la transmet au fournisseur, qui doit répondre sous 30 jours.",
   "c_g3_other": "Si le problème n'est pas réglé, adressez-vous au régulateur des télécoms de votre pays. La plupart acceptent les réclamations en ligne, avec le numéro de réclamation du fournisseur.",
   "c_response": "Jours dont dispose le fournisseur pour répondre",

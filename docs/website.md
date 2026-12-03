@@ -38,6 +38,7 @@ builds the site and checks every internal link, so a broken site fails CI.
 | FAQ, what's new, about, contact, support us, privacy, terms | the app's `web/src/content/*.ts` (imported as modules) and texts in `web/locales/<lang>/*.json` | build |
 | Look of those pages, buttons, cards, banners | the matching rules of `web/src/styles/app.css` (picked by `site/lib/app-css.mjs`) | build |
 | Icons on those pages | the app's own `lucide-react` icons, rendered to SVG | build |
+| Help articles (`/<lang>/help/<slug>/`, Arabic and English only) | `site/content/help/<lang>/<slug>.md` with frontmatter (order, title, h1, description, keywords, summary, published, updated). The first paragraph is the quick answer, the `## Quick questions` / `## أسئلة سريعة` section becomes the FAQPage JSON-LD. The build fails on any `[VERIFY` / `[تحقّق` marker | build |
 | Language names, direction, date format | `web/locales/<lang>/meta.json` | build |
 | What's new, next release | `docs/releases/v*.md` (newest first, in English) | build |
 | Versions, dates, file sizes, download links | GitHub REST API: latest stable release and newest prerelease | build |

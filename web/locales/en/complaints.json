@@ -77,7 +77,7 @@
   "c_reg_other": "your telecom regulator",
   "c_g3_eg": "If it isn't fixed, escalate to the National Telecom Regulatory Authority (NTRA): call 155, use the My NTRA app, or its online complaints portal. Have your landline number and the provider's complaint number ready.",
   "c_g3_sa": "If it isn't fixed, escalate to the Communications, Space and Technology Commission (CST) through its website or app, with the provider's complaint number.",
-  "c_g3_gb": "If it isn't fixed after 8 weeks, or the provider sends a deadlock letter, take it to the free ADR scheme your provider belongs to (Communications Ombudsman or CISAS). If the line is completely down for more than 2 working days, Ofcom's automatic compensation applies.",
+  "c_g3_gb": "If it isn't fixed after 6 weeks, or the provider sends a deadlock letter, take it to the free ADR scheme your provider belongs to (Communications Ombudsman or CISAS). If the line is completely down for more than 2 working days, Ofcom's automatic compensation applies.",
   "c_g3_us": "File an informal complaint with the FCC at fcc.gov/complaints. The FCC sends it to the provider, which has to reply within 30 days.",
   "c_g3_other": "If it isn't fixed, escalate to your country's telecom regulator. Most accept complaints online with the provider's complaint number.",
   "c_response": "Days the provider has to respond",

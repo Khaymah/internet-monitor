@@ -68,7 +68,7 @@ describe("complaintText", () => {
 describe("country rules", () => {
   test("a custom response window wins over the country default", () => {
     expect(responseHours(profile)).toBe(72);
-    expect(responseHours({ ...profile, country: "GB" })).toBe(56 * 24);
+    expect(responseHours({ ...profile, country: "GB" })).toBe(42 * 24);
     expect(responseHours({ ...profile, response_hours: 48 })).toBe(48);
   });
 

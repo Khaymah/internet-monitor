@@ -13,7 +13,7 @@ const SOURCES = {
   support: ["web/src/content/donate.ts", "web/locales/*/support.json"],
 };
 
-const PAGE_TYPE = { home: "WebPage", faq: "FAQPage", about: "AboutPage", contact: "ContactPage" };
+const PAGE_TYPE = { home: "WebPage", faq: "FAQPage", about: "AboutPage", contact: "ContactPage", help: "CollectionPage" };
 
 export const ROBOTS = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
 export const OS_LIST = "Windows 10, Windows 11, macOS, Linux, Raspberry Pi OS";
@@ -73,7 +73,7 @@ function pageIntro(ctx, pageId, { updated = true } = {}) {
   return parts.length ? `\n${parts.join("\n")}` : "";
 }
 
-function plain(text) {
+export function plain(text) {
   return String(text)
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/\*\*([^*]+)\*\*/g, "$1")
@@ -136,10 +136,10 @@ function howTo(name, description, steps, url, lang) {
   };
 }
 
-export function structuredData(ctx, pageId, title, description) {
+export function structuredData(ctx, pageId, title, description, seo = {}) {
   const { site, lang } = ctx;
   const base = site.origin + site.base;
-  const url = abs(ctx, ctx.url(pageId));
+  const url = abs(ctx, seo.hrefs?.[lang] ?? ctx.url(pageId));
   const website = `${base}${lang}/#website`;
   const graph = [
     {
@@ -161,7 +161,7 @@ export function structuredData(ctx, pageId, title, description) {
     },
   ];
   const page = {
-    "@type": PAGE_TYPE[pageId] ?? "WebPage",
+    "@type": seo.pageType ?? PAGE_TYPE[pageId] ?? "WebPage",
     "@id": `${url}#webpage`,
     url,
     name: title,
@@ -169,14 +169,19 @@ export function structuredData(ctx, pageId, title, description) {
     inLanguage: lang,
     isPartOf: { "@id": website },
     primaryImageOfPage: `${base}assets/og/${lang}.png`,
-    dateModified: ctx.dates[pageId],
+    dateModified: seo.updated ?? ctx.dates[pageId],
   };
   if (pageId !== "home") {
     page.breadcrumb = {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: ctx.t("nav.home"), item: abs(ctx, ctx.url("home")) },
-        { "@type": "ListItem", position: 2, name: ctx.navLabel(pageId), item: url },
+        ...(seo.breadcrumb ?? [{ name: ctx.navLabel(pageId), href: url }]).map((b, i) => ({
+          "@type": "ListItem",
+          position: i + 2,
+          name: b.name,
+          item: b.href.startsWith("http") ? b.href : abs(ctx, b.href),
+        })),
       ],
     };
   }
@@ -190,7 +195,8 @@ export function structuredData(ctx, pageId, title, description) {
     );
   }
   if (pageId === "about" || pageId === "contact") page.about = { "@id": `${base}#software` };
-  graph.push(page);
+  Object.assign(page, seo.page ?? {});
+  graph.push(page, ...(seo.graph ?? []));
   if (pageId === "home" || pageId === "download") graph.push(software(ctx, url));
   if (pageId === "guide") {
     const steps = ctx

@@ -1,4 +1,5 @@
-import { PAGES, pageUrl, THEME_BOOT } from "./layout.mjs";
+import { helpFullText, helpHref } from "./help.mjs";
+import { HELP_LANGS, pageLangs, PAGES, pageUrl, THEME_BOOT } from "./layout.mjs";
 import { OS_LIST, ROBOTS } from "./seo.mjs";
 import { esc, verificationMeta } from "./util.mjs";
 
@@ -94,23 +95,36 @@ ${verificationMeta()}
 `;
 }
 
-export function sitemap(site, dates) {
+export function sitemap(site, dates, help) {
   const urls = PAGES.map((p) =>
-    site.langs
+    pageLangs(site, p.id)
       .map((l) => {
         const alts = [
-          ...site.langs.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${site.origin}${pageUrl(site.base, a, p.id)}"/>`),
+          ...pageLangs(site, p.id).map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${site.origin}${pageUrl(site.base, a, p.id)}"/>`),
           `<xhtml:link rel="alternate" hreflang="x-default" href="${site.origin}${p.id === "home" ? site.base : pageUrl(site.base, "en", p.id)}"/>`,
         ].join("");
         return `<url><loc>${site.origin}${pageUrl(site.base, l, p.id)}</loc><lastmod>${dates[p.id]}</lastmod>${alts}</url>`;
       })
       .join("\n"),
   ).join("\n");
+  const articles = help.slugs
+    .map((slug) => {
+      const alts = [
+        ...HELP_LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${site.origin}${helpHref(site, a, slug)}"/>`),
+        `<xhtml:link rel="alternate" hreflang="x-default" href="${site.origin}${helpHref(site, "en", slug)}"/>`,
+      ].join("");
+      return HELP_LANGS.map((l) => {
+        const updated = help.articles(l).find((a) => a.slug === slug).updated;
+        return `<url><loc>${site.origin}${helpHref(site, l, slug)}</loc><lastmod>${updated}</lastmod>${alts}</url>`;
+      }).join("\n");
+    })
+    .join("\n");
   const today = new Date().toISOString().slice(0, 10);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 <url><loc>${site.origin}${site.base}</loc><lastmod>${dates.home ?? today}</lastmod></url>
 ${urls}
+${articles}
 </urlset>
 `;
 }
@@ -136,6 +150,10 @@ export function llmsTxt(ctx) {
     .filter((l) => l !== "en")
     .map((l) => `- [${ctx.site.meta[l].name}](${ctx.site.origin}${ctx.site.base}${l}/)`)
     .join("\n");
+  const help = ctx.help
+    .articles("en")
+    .map((a) => `- [${a.h1}](${ctx.site.origin}${helpHref(ctx.site, "en", a.slug)}): ${a.description}`)
+    .join("\n");
   return `# Internet Monitor
 
 > ${plain(ctx.t("home.description"))}
@@ -145,6 +163,10 @@ ${plain(ctx.t("home.hero_sub"))} It runs on ${OS_LIST}, needs no account, keeps 
 ## Pages
 
 ${pages}
+
+## Help articles
+
+${help}
 
 ## Other languages
 
@@ -177,6 +199,8 @@ export function llmsFull(ctx) {
   ctx.raw("guide.steps").forEach((s, i) => lines.push(`${i + 1}. **${s.title}**: ${plain(s.body)}`));
   lines.push("", `### ${ctx.t("guide.tip_title")}`, "");
   for (const tip of ctx.raw("guide.tips")) lines.push(`- ${plain(tip)}`);
+  lines.push("", `## ${ctx.t("help.h1")}`, "", `${plain(ctx.t("help.intro"))} Help index: ${link(ctx, "help")} (also in Arabic: ${ctx.site.origin}${helpHref(ctx.site, "ar")})`, "");
+  for (const article of ctx.help.articles("en")) lines.push(helpFullText(ctx.site, article));
   lines.push("", `## ${a.t("faq_title")}`, "");
   for (const section of a.data.faq) {
     lines.push(`### ${a.t(section.title)}`, "");
