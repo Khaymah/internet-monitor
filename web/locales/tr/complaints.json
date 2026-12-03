@@ -77,7 +77,7 @@
   "c_reg_other": "ülkenizin telekom düzenleyici kurumu",
   "c_g3_eg": "Sorun çözülmezse şikayeti National Telecom Regulatory Authority (NTRA) kurumuna taşıyın: 155'i arayın, My NTRA uygulamasını veya çevrimiçi şikayet portalını kullanın. Sabit hat numaranızı ve sağlayıcının verdiği şikayet numarasını hazır tutun.",
   "c_g3_sa": "Sorun çözülmezse şikayeti, sağlayıcının verdiği şikayet numarasıyla birlikte Communications, Space and Technology Commission (CST) kurumuna web sitesi veya uygulaması üzerinden taşıyın.",
-  "c_g3_gb": "Sorun 8 hafta sonra hâlâ çözülmediyse veya sağlayıcı bir çıkmaz mektubu (deadlock letter) gönderirse, şikayeti sağlayıcınızın bağlı olduğu ücretsiz ADR programına (Communications Ombudsman veya CISAS) taşıyın. Hat 2 iş gününden uzun süre tamamen kesik kalırsa Ofcom'un otomatik tazminatı geçerli olur.",
+  "c_g3_gb": "Sorun 6 hafta sonra hâlâ çözülmediyse veya sağlayıcı bir çıkmaz mektubu (deadlock letter) gönderirse, şikayeti sağlayıcınızın bağlı olduğu ücretsiz ADR programına (Communications Ombudsman veya CISAS) taşıyın. Hat 2 iş gününden uzun süre tamamen kesik kalırsa Ofcom'un otomatik tazminatı geçerli olur.",
   "c_g3_us": "fcc.gov/complaints adresinden FCC'ye resmî olmayan bir şikayet gönderin. FCC bunu sağlayıcıya iletir; sağlayıcı 30 gün içinde yanıt vermek zorundadır.",
   "c_g3_other": "Sorun çözülmezse şikayeti ülkenizin telekom düzenleyici kurumuna taşıyın. Çoğu kurum, sağlayıcının verdiği şikayet numarasıyla çevrimiçi şikayet kabul eder.",
   "c_response": "Sağlayıcının yanıt vermek için kaç günü var",

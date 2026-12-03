@@ -1,4 +1,5 @@
 import { guideVisual } from "./guide-art.mjs";
+import { helpNote } from "./help.mjs";
 import { icon } from "./icons.mjs";
 import { navLabel, PAGES, pageUrl } from "./layout.mjs";
 import { esc } from "./util.mjs";
@@ -45,6 +46,7 @@ ${steps}
 <ul>${tips}</ul>
 </aside>
 <p class="guide-advanced">${icon("pi", { size: 18 })}<span>${ctx.e("guide.advanced_note")}</span><a class="text-link" href="${pageUrl(site.base, lang, "download")}#os-pi">${ctx.e("guide.advanced_btn")}${icon("arrow", { size: 16, cls: "flip-rtl" })}</a></p>
+${helpNote(ctx, "guide")}
 </div>`;
   return { title: ctx.t("guide.title"), description: ctx.t("guide.description"), body };
 }

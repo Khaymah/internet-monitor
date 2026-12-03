@@ -14,6 +14,7 @@
     "tutorial": "Videos",
     "guide": "Guide",
     "faq": "FAQ",
+    "help": "Help",
     "privacy": "Privacy",
     "changelog": "What's new"
   },
@@ -232,11 +233,35 @@
     ],
     "advanced_note": "Want it to run all day on a Raspberry Pi? See the Advanced section on the download page.",
     "advanced_btn": "Advanced: Raspberry Pi",
-    "cta": "Download Internet Monitor"
+    "cta": "Download Internet Monitor",
+    "help_note": "Stuck with a slow or dropping connection? Our help articles explain how to find the cause and complain with proof.",
+    "help_cta": "Open the help articles"
   },
   "faq": {
     "title": "Questions and answers — Internet Monitor",
-    "description": "Short answers about how Internet Monitor works, what it keeps, and how to fix common problems."
+    "description": "Short answers about how Internet Monitor works, what it keeps, and how to fix common problems.",
+    "help_note": "Looking for step-by-step answers on complaints, speed and router problems?",
+    "help_cta": "Browse the help articles"
+  },
+  "help": {
+    "title": "Help: Fix Internet Problems and Complain With Proof",
+    "description": "Plain-language help for slow or dropping internet: how to measure it, prove it and complain to your provider or the regulator.",
+    "eyebrow": "Help",
+    "h1": "Help articles",
+    "intro": "Practical guides for when your internet is slow or keeps dropping: find the cause, collect proof and complain with confidence.",
+    "cta": "Download Internet Monitor",
+    "read": "Read the article",
+    "more": "More help articles",
+    "all": "All help articles",
+    "quick": "Quick answer",
+    "breadcrumb": "Breadcrumb",
+    "keywords": [
+      "internet help articles",
+      "internet keeps dropping",
+      "slow internet proof",
+      "complain to internet provider",
+      "NTRA complaint"
+    ]
   },
   "privacy": {
     "title": "Privacy policy — Internet Monitor",

@@ -46,7 +46,7 @@ export interface CountryRules {
 export const COUNTRIES: CountryRules[] = [
   { code: "EG", name: "c_cn_eg", regulator: "c_reg_eg", escalate: "c_g3_eg", hours: 72 },
   { code: "SA", name: "c_cn_sa", regulator: "c_reg_sa", escalate: "c_g3_sa", hours: 120 },
-  { code: "GB", name: "c_cn_gb", regulator: "c_reg_gb", escalate: "c_g3_gb", hours: 56 * 24 },
+  { code: "GB", name: "c_cn_gb", regulator: "c_reg_gb", escalate: "c_g3_gb", hours: 42 * 24 },
   { code: "US", name: "c_cn_us", regulator: "c_reg_us", escalate: "c_g3_us", hours: 72 },
   { code: "", name: "c_cn_other", regulator: "c_reg_other", escalate: "c_g3_other", hours: 72 },
 ];

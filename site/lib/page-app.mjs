@@ -1,4 +1,5 @@
 import { richText } from "./app.mjs";
+import { helpNote } from "./help.mjs";
 import { esc } from "./util.mjs";
 
 const TONE = {
@@ -215,6 +216,7 @@ ${items}`;
 <div class="faq-timeline">
 ${parts}
 </div>
+${helpNote(ctx, "faq")}
 <div class="doc-cta">
 <a class="btn btn-edge" href="${a.href("contact")}">${a.svg(a.lucide.MessagesSquare, 16)}${esc(a.t("faq_more"))}</a>
 </div>`;

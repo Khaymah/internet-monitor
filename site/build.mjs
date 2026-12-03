@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { appFormat, loadApp } from "./lib/app.mjs";
 import { appCss } from "./lib/app-css.mjs";
 import { createContent } from "./lib/content.mjs";
-import { navLabel, PAGES, pageUrl, shell } from "./lib/layout.mjs";
+import { hasPage, HELP_LANGS, navLabel, PAGES, pageUrl, shell } from "./lib/layout.mjs";
+import { helpHref, loadHelp, renderHelpArticle, renderHelpIndex } from "./lib/help.mjs";
 import { renderAbout, renderContact, renderFaq, renderPrivacy, renderSupport, renderTerms } from "./lib/page-app.mjs";
 import { renderChangelog } from "./lib/page-changelog.mjs";
 import { renderDownload } from "./lib/page-download.mjs";
@@ -80,7 +81,7 @@ function copyAssets() {
   });
   const tokens = readFileSync(join(ROOT, "web", "src", "styles", "tokens.css"), "utf8");
   const app = appCss(join(ROOT, "web", "src", "styles", "app.css"));
-  const own = ["site.css", "app-pages.css", "footer.css", "pages.css", "nav.css", "content.css", "download.css", "guide.css", "tours.css"].map((f) =>
+  const own = ["site.css", "app-pages.css", "footer.css", "pages.css", "nav.css", "content.css", "download.css", "guide.css", "tours.css", "help.css"].map((f) =>
     readFileSync(join(SITE_DIR, "assets", f), "utf8"),
   );
   const css = [fontCss(), tokens, app, ...own].join("\n");
@@ -155,6 +156,7 @@ const RENDER = {
   guide: renderGuide,
   tutorial: renderTutorial,
   faq: renderFaq,
+  help: renderHelpIndex,
   privacy: renderPrivacy,
   changelog: renderChangelog,
   about: renderAbout,
@@ -188,11 +190,14 @@ async function main() {
     hash: { css: assets.css, js: assets.js, ...assets.scripts },
   };
   const tours = resolveTours(releases, assets.tours);
-  const extra = { dates: pageDates(ROOT, releases, appData, tours) };
+  const help = loadHelp(ROOT);
+  const dates = { ...pageDates(ROOT, releases, appData, tours), help: help.updated };
+  const extra = { dates, help };
   let count = 0;
   for (const lang of LANGS) {
     const ctx = makeCtx(lang, dicts[lang], site, releases, tours, appData, extra);
     for (const page of PAGES) {
+      if (!hasPage(site, lang, page.id)) continue;
       const out = RENDER[page.id](ctx);
       out.body = withIntro(ctx, page.id, out.body);
       const html = shell(ctx, { pageId: page.id, image: ogImage(ctx), ...out });
@@ -200,11 +205,19 @@ async function main() {
       count++;
     }
   }
+  for (const lang of HELP_LANGS) {
+    const ctx = makeCtx(lang, dicts[lang], site, releases, tours, appData, extra);
+    for (const article of help.articles(lang)) {
+      const out = renderHelpArticle(ctx, article);
+      write(join(OUT, helpHref(site, lang, article.slug).slice(site.base.length), "index.html"), shell(ctx, { pageId: "help", image: ogImage(ctx), ...out }));
+      count++;
+    }
+  }
   const enCtx = makeCtx("en", dicts.en, site, releases, tours, appData, extra);
   const nf = renderNotFound(enCtx);
   write(join(OUT, "404.html"), shell(enCtx, { pageId: "notfound", image: ogImage(enCtx), notFound: true, ...nf }));
   write(join(OUT, "index.html"), rootPage(site, dicts));
-  write(join(OUT, "sitemap.xml"), sitemap(site, extra.dates));
+  write(join(OUT, "sitemap.xml"), sitemap(site, extra.dates, help));
   write(join(OUT, "robots.txt"), robots(site));
   write(join(OUT, "llms.txt"), llmsTxt(enCtx));
   write(join(OUT, "llms-full.txt"), llmsFull(enCtx));

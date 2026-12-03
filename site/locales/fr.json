@@ -14,6 +14,7 @@
     "tutorial": "Vidéos",
     "guide": "Guide",
     "faq": "FAQ",
+    "help": "Aide",
     "privacy": "Confidentialité",
     "changelog": "Nouveautés"
   },
@@ -232,11 +233,35 @@
     ],
     "advanced_note": "Vous voulez qu'il tourne 24 h/24 sur un Raspberry Pi ? Voir la section Avancé de la page de téléchargement.",
     "advanced_btn": "Avancé : Raspberry Pi",
-    "cta": "Télécharger Internet Monitor"
+    "cta": "Télécharger Internet Monitor",
+    "help_note": "Connexion lente ou instable ? Nos articles d'aide (en anglais et en arabe) expliquent comment trouver la cause et se plaindre avec des preuves.",
+    "help_cta": "Voir les articles d'aide (EN)"
   },
   "faq": {
     "title": "Questions et réponses — Internet Monitor",
-    "description": "Des réponses courtes sur le fonctionnement d'Internet Monitor, ce qu'il conserve et comment régler les problèmes courants."
+    "description": "Des réponses courtes sur le fonctionnement d'Internet Monitor, ce qu'il conserve et comment régler les problèmes courants.",
+    "help_note": "Besoin de réponses pas à pas sur les plaintes, la vitesse ou le routeur ? (en anglais)",
+    "help_cta": "Parcourir les articles d'aide (EN)"
+  },
+  "help": {
+    "title": "Aide : résoudre ses problèmes de connexion",
+    "description": "Des guides simples pour une connexion lente ou instable : la mesurer, la prouver et se plaindre auprès du fournisseur ou du régulateur.",
+    "eyebrow": "Aide",
+    "h1": "Articles d'aide",
+    "intro": "Des guides pratiques quand votre connexion est lente ou coupe : trouver la cause, rassembler des preuves et déposer une plainte.",
+    "cta": "Télécharger Internet Monitor",
+    "read": "Lire l'article",
+    "more": "Autres articles d'aide",
+    "all": "Tous les articles d'aide",
+    "quick": "Réponse rapide",
+    "breadcrumb": "Fil d'Ariane",
+    "keywords": [
+      "aide internet",
+      "connexion qui coupe",
+      "internet lent preuve",
+      "plainte fournisseur internet",
+      "plainte régulateur"
+    ]
   },
   "privacy": {
     "title": "Politique de confidentialité — Internet Monitor",

@@ -14,6 +14,7 @@
     "tutorial": "Videolar",
     "guide": "Rehber",
     "faq": "SSS",
+    "help": "Yardım",
     "privacy": "Gizlilik",
     "changelog": "Yenilikler"
   },
@@ -232,11 +233,35 @@
     ],
     "advanced_note": "7/24 bir Raspberry Pi'de çalışsın mı? İndirme sayfasındaki Gelişmiş bölümüne bakın.",
     "advanced_btn": "Gelişmiş: Raspberry Pi",
-    "cta": "Internet Monitor'ü indir"
+    "cta": "Internet Monitor'ü indir",
+    "help_note": "İnternetiniz yavaş mı veya kopuyor mu? Yardım makaleleri (İngilizce ve Arapça) nedeni bulmayı ve kanıtla şikayet etmeyi anlatır.",
+    "help_cta": "Yardım makalelerini aç (EN)"
   },
   "faq": {
     "title": "Sorular ve yanıtlar — Internet Monitor",
-    "description": "Internet Monitor'ün nasıl çalıştığı, neleri sakladığı ve sık karşılaşılan sorunların nasıl çözüleceği hakkında kısa yanıtlar."
+    "description": "Internet Monitor'ün nasıl çalıştığı, neleri sakladığı ve sık karşılaşılan sorunların nasıl çözüleceği hakkında kısa yanıtlar.",
+    "help_note": "Şikayet, hız ve yönlendirici sorunları için adım adım yanıtlar mı arıyorsunuz? (İngilizce)",
+    "help_cta": "Yardım makalelerine göz at (EN)"
+  },
+  "help": {
+    "title": "Yardım: İnternet Sorunları ve Kanıtlı Şikayet",
+    "description": "Yavaş veya kopan internet için sade rehberler: ölçün, kanıtlayın ve sağlayıcınıza ya da düzenleyici kuruma şikayet edin.",
+    "eyebrow": "Yardım",
+    "h1": "Yardım makaleleri",
+    "intro": "İnternetiniz yavaşladığında veya koptuğunda işe yarayan rehberler: nedeni bulun, kanıt toplayın ve şikayet edin.",
+    "cta": "Internet Monitor'ü indir",
+    "read": "Makaleyi oku",
+    "more": "Diğer yardım makaleleri",
+    "all": "Tüm yardım makaleleri",
+    "quick": "Kısa yanıt",
+    "breadcrumb": "Gezinti yolu",
+    "keywords": [
+      "internet yardım",
+      "internet kopuyor",
+      "yavaş internet kanıt",
+      "internet sağlayıcı şikayet",
+      "düzenleyici kurum şikayet"
+    ]
   },
   "privacy": {
     "title": "Gizlilik politikası — Internet Monitor",
