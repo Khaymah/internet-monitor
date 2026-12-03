@@ -42,7 +42,7 @@ builds the site and checks every internal link, so a broken site fails CI.
 | Language names, direction, date format | `web/locales/<lang>/meta.json` | build |
 | What's new, next release | `docs/releases/v*.md` (newest first, in English) | build |
 | Versions, dates, file sizes, download links | GitHub REST API: latest stable release and newest prerelease | build |
-| Video tours | `web/src/content/tours.json` (order and length); for each, `internet-monitor-tour-<id>.mp4` on the newest release that has it (for `settings`, also the older `internet-monitor-tutorial.mp4`) | build |
+| Video tours | `web/src/content/tours.json` (order and length); the video itself is `docs/tutorial/<id>.mp4`, copied into the site | build |
 | Tour titles | `web/locales/<lang>/tour.json` | build |
 | Subtitles and posters | `web/public/tutorial/<id>/<lang>.vtt` and `poster.jpg`, copied when present | build |
 | Screenshots | `docs/store/<lang>/*.png`, English when a language has none | build |
@@ -95,8 +95,7 @@ list the same group as the app's sidebar (About, What's new, FAQ, Videos, Contac
 Terms of use, Support us). Switching the theme plays the app's circular reveal, and skips
 it when the system asks for reduced motion.
 
-The root `index.html` sends visitors to their browser's language (or the one they picked
-before), with English as the fallback, and lists all five languages. There's also a
+The root `index.html` lists all five languages and sends visitors to the one they picked before. There's also a
 `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt` and `llms-full.txt`. The site loads no outside scripts, fonts or
 trackers and sets no cookies; it only remembers the theme and language in the browser.
 
@@ -110,17 +109,50 @@ trackers and sets no cookies; it only remembers the theme and language in the br
 
 ## SEO and search engines
 
-Every page has its own title and description (from `site/locales`), keywords
-(`seo.keywords` for the whole site plus `seo.page_keywords.<page>`), canonical and
-`hreflang` links, Open Graph and Twitter cards, and JSON-LD: `WebSite`, the publisher
-and developer, a breadcrumb on inner pages, `SoftwareApplication` on home and download,
-`FAQPage` from the app's FAQ, `HowTo` on the guide and the install steps, one `VideoObject`
-per published tour on the video page, and `AboutPage` / `ContactPage`. Each page starts with a short direct
-answer (`seo.answer.<page>`) and a visible "last updated" date taken from the last
-commit that touched its content (or the release / policy date). `robots.txt` allows the
-main search and AI crawlers, `sitemap.xml` has a `lastmod` and the language alternates
-for every page, and `llms.txt` / `llms-full.txt` give answer engines a plain-text summary.
-`bun site/check-links.mjs` fails the build when a page loses one of these.
+Every page has its own title (60 characters at most) and description (155 at most), both
+unique across the site, from `site/locales`. It also has canonical and `hreflang` links,
+Open Graph and Twitter cards, and JSON-LD: `WebSite`, `Organization` and the developer
+`Person` (named "Internet Monitor by Khaymah", with the plain name as `alternateName`), a
+breadcrumb on inner pages, `SoftwareApplication` on home and download, `FAQPage` from the
+app's FAQ and the help articles, `Article` with a `Person` author on help articles, and `AboutPage` /
+`ContactPage`. There is no `HowTo` (Google dropped it).
+
+Videos: the tour MP4s are copied from `docs/tutorial/<id>.mp4` to
+`/videos/<id>.mp4` so they have a stable URL served as `video/mp4`. Each video has its own
+watch page, `/<lang>/tutorial/<id>/`, with one `VideoObject` (`contentUrl` on the site,
+poster `thumbnailUrl`, `uploadDate` = the date of the last git commit of that MP4, `duration`)
+and the transcript as visible text. `/tutorial/` is only the gallery that links to them.
+
+Dates: the visible "last updated" date and the sitemap `lastmod` come from a hash of each
+page's own `<main>` content (without the date and version lines). The build downloads the
+previous deploy's `lastmod.json`, keeps the old date when the hash is the same and uses
+today when it changed, so a locale edit that doesn't touch a page doesn't change its date.
+Offline or on the first deploy it uses git dates. Help articles use their frontmatter
+`updated`, the legal pages their own date.
+
+Images: the home screenshots are WebP at 640, 960, 1280 and 1920 px with `srcset`, and the
+hero is preloaded with `fetchpriority="high"`. The WebP files and the icons are committed
+(`site/assets/shots`, `site/assets/icons`); regenerate them after changing `docs/store`
+or the favicon with `bun site/tools/responsive-images.mjs` (needs ImageMagick). The help articles have their
+own share image in `site/assets/og/help/` (`node site/tools/og-images.cjs`).
+
+The root `index.html` is a language chooser that only redirects when a language was chosen
+before; it is indexable, self-canonical and the `x-default`. `sitemap.xml`, `lastmod.json`,
+Atom feeds for the help articles (`/ar/help/feed.xml`, `/en/help/feed.xml`) and for
+What's new (`/en/whats-new/feed.xml`), `llms.txt` and `llms-full.txt` are generated.
+IMPORTANT: `robots.txt` under `/internet-monitor/` is not read by crawlers (only the host
+root counts), so the sitemap has to be submitted by hand in Search Console and Bing, and
+IndexNow pings Bing and Yandex after every deploy.
+
+IndexNow: the key file is `/internet-monitor/<key>.txt`. The key comes from the repository
+variable `INDEXNOW_KEY`, or the committed value in `site/lib/indexnow.mjs` when the variable is
+empty (the key is public by design). After the deploy, the `indexnow` job in `pages.yml` posts
+the URLs whose content changed (all of them when there is no previous `lastmod.json`) to
+`api.indexnow.org`. A failed ping never fails the workflow.
+
+`bun site/check-links.mjs` fails the build when a page loses one of these: title and description
+length, unique titles and descriptions, the preloaded hero image, image sizes, no `HowTo`, a stable on-site
+`contentUrl` for every `VideoObject`, sitemap and built pages matching, and the IndexNow key file.
 
 The share images (1200×630, one per language) are in `site/assets/og/`. After changing
 the tagline or the screenshots, rebuild them (needs Playwright with Chromium):

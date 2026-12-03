@@ -34,6 +34,8 @@ jobs:
   build:
     name: "🌐 Build website"
     runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.payload }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,7 +56,12 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION || secrets.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION || secrets.BING_SITE_VERIFICATION }}
           YANDEX_VERIFICATION: ${{ vars.YANDEX_VERIFICATION || secrets.YANDEX_VERIFICATION }}
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
         run: bun site/build.mjs
+
+      - name: IndexNow payload
+        id: indexnow
+        run: echo "payload=$(jq -c . site/indexnow.json)" >> "$GITHUB_OUTPUT"
 
       - name: Check links
         run: bun site/check-links.mjs
@@ -75,3 +82,23 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  indexnow:
+    name: "📣 Ping IndexNow"
+    needs: [build, deploy]
+    if: ${{ needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions: {}
+    steps:
+      - name: Submit changed URLs
+        env:
+          PAYLOAD: ${{ needs.build.outputs.indexnow }}
+        run: |
+          sleep 30
+          code=$(curl -sS -m 30 -o /tmp/indexnow.out -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d "$PAYLOAD" https://api.indexnow.org/indexnow) || code=failed
+          echo "IndexNow answered: $code"
+          cat /tmp/indexnow.out 2>/dev/null || true
+          exit 0
