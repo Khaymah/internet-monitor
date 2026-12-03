@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 GitHub release notes for each tag are auto-generated from commits; this file is
 the curated, human-readable summary.
 
+## [2.1.2] - 2026-12-03
+
+### Added
+- **Help articles** on the website: six articles in Arabic and English under `/<lang>/help/`
+  (complaining with proof, router or provider, slow internet, escalating to the regulator,
+  lag under load, reading a DSL line), with Article, FAQPage and BreadcrumbList data, in the
+  sitemap and `llms.txt`. The build fails if an unverified-fact marker is left in an article.
+
+### Fixed
+- UK complaints: the provider's window before ADR is 6 weeks (Ofcom, from 8 April 2026),
+  not 8.
+
 ## [2.1.1] - 2026-11-28
 
 ### Added
