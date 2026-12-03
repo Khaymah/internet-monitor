@@ -16,4 +16,4 @@ Owner ask (2026-12-03): "الموقع مضروب خالص في الـ SEO، اع
 - [x] Owner review, then publish under `/help/` with the same checks as 01–06
 
 ## Release
-- [ ] 2.1.3 notes, CHANGELOG, PR, verify live
+- [x] 2.1.3 notes, CHANGELOG, PR, verify live
