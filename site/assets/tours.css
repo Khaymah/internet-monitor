@@ -67,3 +67,38 @@
 .tour-soon strong {
   color: var(--text-primary);
 }
+
+.tour-thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inset);
+}
+
+.tour-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tour-thumb svg {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 56px;
+  height: 56px;
+  padding: 14px;
+  border-radius: 50%;
+  background: rgba(12, 16, 21, 0.72);
+  color: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.tour h2 a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.tour h2 a:hover {
+  text-decoration: underline;
+}

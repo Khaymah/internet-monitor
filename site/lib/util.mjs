@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 export function esc(value) {
@@ -98,4 +98,18 @@ export function verificationMeta(env = process.env) {
     .filter(([, value]) => /^[A-Za-z0-9_\-.=]{6,200}$/.test(value))
     .map(([name, value]) => `<meta name="${name}" content="${value}">`)
     .join("\n");
+}
+
+export function gitDate(root, paths) {
+  try {
+    const out = Bun.spawnSync(["git", "log", "-1", "--format=%cs", "--", ...paths], { cwd: root });
+    const date = out.stdout.toString().trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+  } catch {
+    return null;
+  }
+}
+
+export function fileDate(root, path) {
+  return gitDate(root, [path]) ?? statSync(`${root}/${path}`).mtime.toISOString().slice(0, 10);
 }

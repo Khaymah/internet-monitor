@@ -17,6 +17,10 @@ const TYPES = {
   ".xml": "application/xml",
   ".txt": "text/plain; charset=utf-8",
   ".vtt": "text/vtt; charset=utf-8",
+  ".mp4": "video/mp4",
+  ".jpg": "image/jpeg",
+  ".json": "application/json",
+  ".ico": "image/x-icon",
 };
 
 export function resolve(urlPath) {
@@ -39,6 +43,17 @@ if (process.argv[1]?.endsWith("serve.mjs")) {
       res.writeHead(404, { "Content-Type": TYPES[".html"] }).end(readFileSync(join(DIST, "404.html")));
       return;
     }
-    res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
+    const type = TYPES[extname(file)] ?? "application/octet-stream";
+    const body = readFileSync(file);
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+    if (range) {
+      const start = range[1] ? Number(range[1]) : 0;
+      const end = range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+      res
+        .writeHead(206, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${body.length}`, "Content-Length": end - start + 1 })
+        .end(body.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes" }).end(body);
   }).listen(PORT, () => console.log(`serving site/dist at http://localhost:${PORT}${BASE}`));
 }

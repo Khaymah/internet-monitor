@@ -1,6 +1,45 @@
 import { icon } from "./icons.mjs";
-import { pageUrl } from "./layout.mjs";
+import { helpHref } from "./help.mjs";
+import { GALLERY_SIZES, HERO_SIZES, shotSet } from "./images.mjs";
+import { hasPage, pageUrl } from "./layout.mjs";
 import { esc } from "./util.mjs";
+
+const HOME_HELP = [
+  "internet-keeps-dropping-router-or-provider",
+  "internet-slower-than-plan-how-to-prove",
+  "complain-to-internet-provider-with-proof",
+  "weak-wifi-in-some-rooms-fix",
+  "fiber-internet-keeps-dropping-ont-lights",
+  "lag-when-downloading-bufferbloat-fix",
+];
+
+function helpSection(ctx) {
+  const { site, lang } = ctx;
+  if (!hasPage(site, lang, "help")) return "";
+  const all = ctx.help.articles(lang);
+  const picked = HOME_HELP.map((slug) => all.find((a) => a.slug === slug)).filter(Boolean);
+  if (!picked.length) return "";
+  const cards = picked
+    .map(
+      (a) => `<li class="card help-card">
+<h3><a href="${helpHref(site, lang, a.slug)}">${esc(a.h1)}</a></h3>
+<p>${esc(a.summary)}</p>
+</li>`,
+    )
+    .join("\n");
+  return `<section class="section home-help" aria-labelledby="help-h">
+<div class="wrap">
+<header class="section-head">
+<h2 id="help-h">${ctx.e("home.help_title")}</h2>
+<p>${ctx.e("home.help_sub")}</p>
+</header>
+<ul class="help-list">
+${cards}
+</ul>
+<p><a class="text-link" href="${helpHref(site, lang)}">${ctx.e("help.all")}</a></p>
+</div>
+</section>`;
+}
 
 const BENEFIT_STYLE = [
   { icon: "clock", accent: "var(--accent-blue)" },
@@ -24,7 +63,7 @@ export function renderHome(ctx) {
   const shots = ctx.shots;
   const hero = shots.files.find((f) => shotKey(f) === "overview") ?? shots.files[0];
   const rest = shots.files.filter((f) => f !== hero);
-  const shotSrc = (f) => `${site.base}assets/shots/${shots.lang}/${f}`;
+  const set = (f) => shotSet(site, shots.lang, f);
   const version = releases.stable
     ? `<p class="hero-meta">${ctx.e("home.version_note", { version: releases.stable.tag, date: ctx.date(releases.stable.date) })}</p>`
     : "";
@@ -44,7 +83,7 @@ export function renderHome(ctx) {
       const key = shotKey(f);
       const caption = ctx.raw(`home.shots.${key}`) ?? "";
       return `<figure class="shot">
-<div class="frame"><img src="${shotSrc(f)}" alt="${esc(caption)}" width="1920" height="1080" loading="lazy" decoding="async"></div>
+<div class="frame"><img src="${set(f).src}" srcset="${set(f).srcset}" sizes="${GALLERY_SIZES}" alt="${esc(caption)}" width="1920" height="1080" loading="lazy" decoding="async"></div>
 <figcaption>${esc(caption)}</figcaption>
 </figure>`;
     })
@@ -69,7 +108,7 @@ ${version}
 </div>
 ${
   hero
-    ? `<div class="wrap"><figure class="hero-shot"><div class="frame frame-glow"><img src="${shotSrc(hero)}" alt="${ctx.e("home.hero_alt")}" width="1920" height="1080" fetchpriority="high" decoding="async"></div></figure></div>`
+    ? `<div class="wrap"><figure class="hero-shot"><div class="frame frame-glow"><img src="${set(hero).src}" srcset="${set(hero).srcset}" sizes="${HERO_SIZES}" alt="${ctx.e("home.hero_alt")}" width="1920" height="1080" fetchpriority="high" decoding="async"></div></figure></div>`
     : ""
 }
 </section>
@@ -85,6 +124,8 @@ ${benefits}
 </div>
 </div>
 </section>
+
+${helpSection(ctx)}
 
 ${
   gallery
@@ -124,9 +165,13 @@ ${cta}
 </div>
 </section>`;
 
+  const preload = hero
+    ? `<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesrcset="${set(hero).srcset}" imagesizes="${HERO_SIZES}">`
+    : "";
   return {
     title: ctx.t("home.title"),
     description: ctx.t("home.description"),
     body,
+    headExtra: preload,
   };
 }

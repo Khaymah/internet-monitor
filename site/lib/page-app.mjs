@@ -93,7 +93,7 @@ export function renderAbout(ctx) {
   const support = donate.donateMethods().length
     ? `<a class="btn btn-ghost" href="${a.href("support")}">${a.svg(L.HeartHandshake, 17)}${esc(a.t("nav_support"))}</a>`
     : "";
-  const logo = `<img src="${ctx.site.base}assets/favicon.png" alt="" width="64" height="64" class="about-logo">\n`;
+  const logo = `<img src="${ctx.site.base}assets/icons/icon-64.png" alt="" width="64" height="64" class="about-logo">\n`;
   const body = `${docHero({ eyebrow: a.t("about_eyebrow"), title: a.t("about_title"), before: logo })}
 <section class="card about-story" aria-label="${esc(a.t("about_eyebrow"))}">
 ${about.ABOUT_STORY.map((p) => `<p>${esc(a.t(p))}</p>`).join("\n")}

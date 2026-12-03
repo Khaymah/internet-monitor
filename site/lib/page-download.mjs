@@ -1,3 +1,4 @@
+import { helpNote } from "./help.mjs";
 import { icon } from "./icons.mjs";
 import { pageUrl } from "./layout.mjs";
 import { hero } from "./page-docs.mjs";
@@ -184,6 +185,7 @@ ${chooser(ctx)}
 ${advanced(ctx)}
 ${previewBox(ctx)}
 <p class="hint"><a class="text-link" href="${pageUrl(site.base, ctx.lang, "guide")}">${ctx.e("download.help")}</a></p>
+${helpNote(ctx, "download")}
 </div>`;
   return { title: ctx.t("download.title"), description: ctx.t("download.description"), body };
 }

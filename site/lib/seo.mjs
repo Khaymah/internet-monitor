@@ -1,5 +1,4 @@
-import { guideImageUrl } from "./guide-art.mjs";
-import { esc } from "./util.mjs";
+import { esc, gitDate } from "./util.mjs";
 
 const SOURCES = {
   home: ["site/locales", "site/lib/page-home.mjs", "docs/store"],
@@ -18,16 +17,6 @@ const PAGE_TYPE = { home: "WebPage", faq: "FAQPage", about: "AboutPage", contact
 export const ROBOTS = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
 export const OS_LIST = "Windows 10, Windows 11, macOS, Linux, Raspberry Pi OS";
 
-function gitDate(root, paths) {
-  try {
-    const out = Bun.spawnSync(["git", "log", "-1", "--format=%cs", "--", ...paths], { cwd: root });
-    const date = out.stdout.toString().trim();
-    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
-  } catch {
-    return null;
-  }
-}
-
 function latest(...dates) {
   return dates
     .filter(Boolean)
@@ -41,7 +30,8 @@ export function pageDates(root, releases, appData, tours = []) {
   const dates = {};
   for (const [id, paths] of Object.entries(SOURCES)) dates[id] = gitDate(root, paths) ?? today;
   dates.download = latest(dates.download, releases.stable?.date, releases.preview?.date);
-  dates.tutorial = latest(dates.tutorial, ...tours.map((t) => t.video?.release.date));
+  dates.tutorial = latest(dates.tutorial, ...tours.map((t) => t.uploadDate));
+  for (const tour of tours) dates[`watch:${tour.id}`] = latest(dates.tutorial, tour.uploadDate);
   dates.changelog = latest(dates.changelog, appData.releases.find((r) => r.date)?.date);
   dates.privacy = appData.legal.PRIVACY.updated;
   dates.terms = appData.legal.TERMS.updated;
@@ -80,6 +70,37 @@ export function plain(text) {
     .replace(/`([^`]+)`/g, "$1");
 }
 
+export function brandNames(ctx) {
+  const name = ctx.t("site.brand_full");
+  const alternateName = [...new Set([ctx.t("site.name"), "Internet Monitor by Khaymah", "Internet Monitor"])].filter((n) => n !== name);
+  return { name, alternateName };
+}
+
+export function organization(site) {
+  const base = site.origin + site.base;
+  return {
+    "@type": "Organization",
+    "@id": `${base}#org`,
+    name: "Khaymah",
+    url: "https://github.com/Khaymah",
+    logo: `${base}assets/icons/icon-512.png`,
+    description: "Khaymah makes Internet Monitor, a free app that records internet outages so people can complain to their provider with proof.",
+    sameAs: ["https://github.com/Khaymah", site.repoUrl],
+  };
+}
+
+export function person(site) {
+  return {
+    "@type": "Person",
+    "@id": `${site.origin}${site.base}#developer`,
+    name: "Sabry Dawood",
+    jobTitle: "Developer of Internet Monitor",
+    url: "https://github.com/sabrydawood",
+    sameAs: ["https://github.com/sabrydawood"],
+    worksFor: { "@id": `${site.origin}${site.base}#org` },
+  };
+}
+
 function abs(ctx, path) {
   return ctx.site.origin + path;
 }
@@ -90,9 +111,8 @@ function software(ctx, url) {
   const stable = releases.stable;
   const app = {
     "@type": "SoftwareApplication",
-    "@id": `${base}#software`,
-    name: "Internet Monitor",
-    alternateName: ctx.t("site.name"),
+    "@id": `${base}${lang}/#software`,
+    ...brandNames(ctx),
     description: ctx.t("home.description"),
     url: abs(ctx, ctx.url("home")),
     applicationCategory: "UtilitiesApplication",
@@ -117,45 +137,19 @@ function software(ctx, url) {
   return app;
 }
 
-function howTo(name, description, steps, url, lang) {
-  const image = steps.find((s) => s.image)?.image;
-  return {
-    "@type": "HowTo",
-    name,
-    description,
-    inLanguage: lang,
-    url,
-    ...(image ? { image } : {}),
-    step: steps.map((s, i) => ({
-      "@type": "HowToStep",
-      position: i + 1,
-      name: s.name,
-      text: s.text,
-      ...(s.image ? { image: s.image } : {}),
-    })),
-  };
-}
-
 export function structuredData(ctx, pageId, title, description, seo = {}) {
   const { site, lang } = ctx;
   const base = site.origin + site.base;
   const url = abs(ctx, seo.hrefs?.[lang] ?? ctx.url(pageId));
   const website = `${base}${lang}/#website`;
   const graph = [
-    {
-      "@type": "Organization",
-      "@id": `${base}#org`,
-      name: "Khaymah",
-      url: "https://github.com/Khaymah",
-      logo: `${base}assets/favicon.png`,
-    },
-    { "@type": "Person", "@id": `${base}#developer`, name: "Sabry Dawood", url: "https://github.com/sabrydawood" },
+    organization(site),
+    person(site),
     {
       "@type": "WebSite",
       "@id": website,
       url: abs(ctx, ctx.url("home")),
-      name: ctx.t("site.name"),
-      alternateName: "Internet Monitor",
+      ...brandNames(ctx),
       inLanguage: lang,
       publisher: { "@id": `${base}#org` },
     },
@@ -194,45 +188,32 @@ export function structuredData(ctx, pageId, title, description, seo = {}) {
       })),
     );
   }
-  if (pageId === "about" || pageId === "contact") page.about = { "@id": `${base}#software` };
+  if (pageId === "about" || pageId === "contact") page.about = { "@id": `${base}${lang}/#software` };
   Object.assign(page, seo.page ?? {});
   graph.push(page, ...(seo.graph ?? []));
   if (pageId === "home" || pageId === "download") graph.push(software(ctx, url));
-  if (pageId === "guide") {
-    const steps = ctx
-      .raw("guide.steps")
-      .map((s, i) => ({ name: s.title, text: plain(s.body), image: guideImageUrl(ctx, i) }));
-    graph.push(howTo(ctx.t("guide.h1"), ctx.t("guide.intro"), steps, url, lang));
-  }
-  if (pageId === "download") {
-    for (const os of ["windows", "mac", "linux", "pi"]) {
-      const steps = ctx.raw(`download.steps.${os}`).map((s) => ({ name: plain(s).split(/[.!?،。۔]/)[0], text: plain(s) }));
-      const name = `${ctx.t("download.install_title")}: ${ctx.t(`download.os.${os}`)}`;
-      graph.push(howTo(name, ctx.t("download.install_sub"), steps, `${url}#os-${os}`, lang));
-    }
-  }
-  if (pageId === "tutorial") {
-    for (const tour of ctx.tours.filter((t) => t.video)) {
-      const seconds = Math.round(tour.seconds);
-      graph.push({
-        "@type": "VideoObject",
-        "@id": `${url}#${tour.id}`,
-        name: tour.text.title,
-        description: tour.text.desc,
-        thumbnailUrl: tour.poster ? `${base}tutorial/${tour.id}/poster.jpg` : `${base}assets/og/${lang}.png`,
-        contentUrl: tour.video.url,
-        uploadDate: tour.video.release.date,
-        inLanguage: "en",
-        ...(seconds > 0 ? { duration: `PT${Math.floor(seconds / 60)}M${seconds % 60}S` } : {}),
-        caption: tour.tracks.map((tr) => ({
-          "@type": "MediaObject",
-          contentUrl: `${base}tutorial/${tour.id}/${tr.lang}.vtt`,
-          encodingFormat: "text/vtt",
-          inLanguage: tr.lang,
-        })),
-      });
-    }
-  }
   const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
   return `<script type="application/ld+json">${json}</script>`;
+}
+
+export function videoObject(ctx, tour, url) {
+  const { site, lang } = ctx;
+  const seconds = Math.round(tour.seconds);
+  return {
+    "@type": "VideoObject",
+    "@id": `${url}#video`,
+    name: ctx.t("tutorial.watch_title", { title: tour.text.title }),
+    description: tour.text.desc,
+    thumbnailUrl: tour.poster ? `${site.origin}${site.base}tutorial/${tour.id}/poster.jpg` : `${site.origin}${site.base}assets/og/${lang}.png`,
+    contentUrl: tour.video.url,
+    uploadDate: tour.uploadDate,
+    inLanguage: "en",
+    ...(seconds > 0 ? { duration: `PT${Math.floor(seconds / 60)}M${seconds % 60}S` } : {}),
+    caption: tour.tracks.map((tr) => ({
+      "@type": "MediaObject",
+      contentUrl: `${site.origin}${site.base}tutorial/${tour.id}/${tr.lang}.vtt`,
+      encodingFormat: "text/vtt",
+      inLanguage: tr.lang,
+    })),
+  };
 }

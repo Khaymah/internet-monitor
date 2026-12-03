@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { compareVersions } from "./util.mjs";
+import { compareVersions, fileDate } from "./util.mjs";
 
 export function createContent(root) {
   const read = (...parts) => readFileSync(join(root, ...parts), "utf8");
@@ -29,9 +29,13 @@ export function createContent(root) {
     return JSON.parse(readFileSync(file, "utf8")).map(({ id, seconds }) => {
       const dir = join(root, "web", "public", "tutorial", id);
       const poster = join(dir, "poster.jpg");
+      const mp4 = join(root, "docs", "tutorial", `${id}.mp4`);
       return {
         id,
         seconds,
+        file: existsSync(mp4) ? mp4 : null,
+        bytes: existsSync(mp4) ? statSync(mp4).size : 0,
+        uploadDate: existsSync(mp4) ? fileDate(root, `docs/tutorial/${id}.mp4`) : null,
         poster: existsSync(poster) ? poster : null,
         tracks: langs.filter((l) => existsSync(join(dir, `${l}.vtt`))).map((l) => ({ lang: l, file: join(dir, `${l}.vtt`) })),
       };
